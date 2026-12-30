@@ -1,0 +1,14 @@
+{
+  "name": "persona",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Offline-first fictional character generator with a single-file web app.",
+  "scripts": {
+    "test": "npm run test:unit",
+    "test:unit": "node --test tests/unit/*.test.js",
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1"
+  }
+}

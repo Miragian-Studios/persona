@@ -696,12 +696,25 @@
 
     .relationship-tag {
       display: inline-flex;
-      align-items: center;
-      gap: 6px;
+      align-items: flex-start;
+      gap: 8px;
       padding: 6px 12px;
       background: var(--overlay);
-      border-radius: 20px;
+      border-radius: var(--radius);
       font-size: 0.85rem;
+    }
+
+    .relationship-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .relationship-desc {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
     }
 
     .relationship-tag button {
@@ -1757,6 +1770,7 @@
         <div class="empty-state" id="emptyState">
           <div class="empty-state-icon">📋</div>
           <p class="empty-state-text">Select a character or create a new one</p>
+          <button type="button" class="btn btn-secondary" id="loadSampleBtn" style="margin-top: 16px;">Load Hamlet Sample</button>
         </div>
 
         <div id="characterView" style="display: none;">
@@ -1834,7 +1848,7 @@
           <div id="tabRelationships" class="tab-content" style="display: none;">
             <div class="section">
               <h3 class="section-title">Relationships</h3>
-              <div id="relationshipsList"></div>
+              <div id="relationshipsList" class="relationships-list"></div>
               <button class="btn btn-secondary" id="addRelationshipBtn">+ Add Relationship</button>
             </div>
           </div>
@@ -1881,10 +1895,11 @@
 
         <div id="exportView" class="view-section" style="display: none;">
           <div class="section">
-            <h3 class="section-title">Export Data</h3>
+            <h3 class="section-title">Backup &amp; Spreadsheet Export</h3>
+            <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 16px;">Use <strong>Backup (JSON)</strong> to restore your project later. CSV and Character Bible exports are for spreadsheets and sharing, not full backups.</p>
             <div class="export-buttons">
-              <button class="btn btn-primary" id="exportJsonBtn">Export as JSON</button>
-              <button class="btn btn-primary" id="exportCsvBtn">Export as CSV</button>
+              <button class="btn btn-primary" id="exportJsonBtn">Export Backup (JSON)</button>
+              <button class="btn btn-primary" id="exportCsvBtn">Export CSV (Spreadsheet)</button>
               <button class="btn btn-primary" id="printPdfBtn">Print / Save as PDF</button>
             </div>
           </div>
@@ -1900,14 +1915,13 @@
         <div id="importView" class="view-section" style="display: none;">
           <div class="section">
             <h3 class="section-title">Import Data</h3>
+            <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 16px;">Import a JSON backup (recommended), a character JSON array (such as an older demo file), or a CSV export. Characters are merged into the current project; names that already exist are skipped. Character Bible CSV files cannot be imported.</p>
             <div class="file-input-wrapper">
               <input type="file" id="importFile" accept=".json,.csv">
               <div class="file-input-label">
                 <span>Click to select a JSON or CSV file</span>
               </div>
             </div>
-            <div id="importPreview"></div>
-            <button class="btn btn-primary" id="confirmImportBtn" style="display: none;">Import Data</button>
           </div>
         </div>
 
@@ -1969,11 +1983,11 @@
         </div>
         <div class="faq-section">
           <h4>How do relationships work?</h4>
-          <p>Open any character's details and go to the Relationships tab. Click "+ Add Relationship" to link other characters. Define the relationship type (e.g., friend, enemy, family) to map connections between your characters.</p>
+          <p>Open any character's details and go to the Relationships tab. Click "+ Add Relationship" to link other characters. Set the relationship type (e.g., friend, enemy, nephew-uncle) and an optional description note. Each link is added in both directions; duplicate links to the same character are rejected so you never get two entries for one bond. Deleting a character removes their links from everyone else.</p>
         </div>
         <div class="faq-section">
           <h4>How do I export my data?</h4>
-          <p>Use the Export button in the header to export your entire character bible as JSON or CSV. You can also generate a printable Character Bible PDF for sharing or printing.</p>
+          <p>Use "Export Backup (JSON)" (or Manage Projects → Export) to create a full backup that can be restored with Import Data. CSV and Character Bible exports are for spreadsheets, printing, and sharing.</p>
         </div>
         <div class="faq-section">
           <h4>Is my data private?</h4>
@@ -2131,7 +2145,7 @@
         <h3 class="modal-title">Delete Character</h3>
         <button class="modal-close" id="closeDeleteModal">&times;</button>
       </div>
-      <p style="margin-bottom: 20px;">Are you sure you want to delete this character? This action cannot be undone.</p>
+      <p id="deleteModalMessage" style="margin-bottom: 20px;">Are you sure you want to delete this character? This action cannot be undone.</p>
       <div class="modal-actions">
         <button class="btn btn-secondary" id="cancelDelete">Cancel</button>
         <button class="btn btn-danger" id="confirmDelete">Delete</button>
@@ -2141,11 +2155,505 @@
 
   <div class="toast" id="toast"></div>
 
+  <script type="application/json" id="hamletSampleData">{"schemaVersion":1,"app":"persona","exportedAt":"2024-11-14T22:13:20.000Z","project":{"name":"Hamlet (Sample)","author":"William Shakespeare","characters":[{"id":"hamlet-001","name":"Hamlet","backstory":"Prince of Denmark, son of King Hamlet and Queen Gertrude. After his father's murder, he descends into melancholy and madness, torn between his duty to avenge his father and his philosophical nature.","selfEsteem":[4,2,1],"socialReputation":[4,2,2],"arcPoints":[0,0,-1],"relationships":[{"targetId":"hamlet-002","type":"nephew-uncle","desc":""},{"targetId":"hamlet-003","type":"son-mother","desc":""},{"targetId":"hamlet-004","type":"lover","desc":""},{"targetId":"hamlet-006","type":"friend","desc":""}],"timeline":[{"id":"hamlet-001-t1","title":"Father murdered by Claudius","date":"Act 1","desc":""},{"id":"hamlet-001-t2","title":"Ghost reveals truth","date":"Act 1","desc":""},{"id":"hamlet-001-t3","title":"Decides to feign madness","date":"Act 1","desc":""},{"id":"hamlet-001-t4","title":"Kills Polonius thinking it's Claudius","date":"Act 3","desc":""},{"id":"hamlet-001-t5","title":"Accepts duel, poisoned by Laertes","date":"Act 5","desc":""}],"notes":[{"id":"hamlet-001-note-1","content":"To be, or not to be: that is the question","createdAt":1700000000000},{"id":"hamlet-001-note-2","content":"Feigns madness to investigate the truth","createdAt":1700000000000},{"id":"hamlet-001-note-3","content":"Long delay in avenging his father","createdAt":1700000000000}],"order":0,"createdAt":1700000000000,"updatedAt":1700000000000},{"id":"hamlet-002","name":"Claudius","backstory":"King of Denmark, brother of King Hamlet. He murdered his brother to seize the throne and marry Gertrude. A cunning politician who maintains his power through manipulation.","selfEsteem":[3,3,2],"socialReputation":[5,4,2],"arcPoints":[-2,-1,0],"relationships":[{"targetId":"hamlet-001","type":"uncle-nephew","desc":""},{"targetId":"hamlet-003","type":"husband-wife","desc":""},{"targetId":"hamlet-005","type":"employer","desc":""}],"timeline":[{"id":"hamlet-002-t1","title":"Murders King Hamlet","date":"Before play begins","desc":""},{"id":"hamlet-002-t2","title":"Marries Gertrude, takes throne","date":"Shortly after","desc":""},{"id":"hamlet-002-t3","title":"Sends Hamlet to England to be killed","date":"Act 3","desc":""},{"id":"hamlet-002-t4","title":"Poisoned by his own plan","date":"Act 5","desc":""}],"notes":[{"id":"hamlet-002-note-1","content":"A serpent that hath stung him","createdAt":1700000000000},{"id":"hamlet-002-note-2","content":"Uses Rosencrantz and Guildenstern","createdAt":1700000000000},{"id":"hamlet-002-note-3","content":"Prays for forgiveness but cannot repent","createdAt":1700000000000}],"order":1,"createdAt":1700000000000,"updatedAt":1700000000000},{"id":"hamlet-003","name":"Gertrude","backstory":"Queen of Denmark, mother of Hamlet. She quickly marries Claudius after her husband's death. Her love for her son and her marriage create conflict throughout the play.","selfEsteem":[3,2,1],"socialReputation":[4,4,3],"arcPoints":[-1,-2,-2],"relationships":[{"targetId":"hamlet-001","type":"mother-son","desc":""},{"targetId":"hamlet-002","type":"wife-husband","desc":""}],"timeline":[{"id":"hamlet-003-t1","title":"King Hamlet dies","date":"Before play begins","desc":""},{"id":"hamlet-003-t2","title":"Marries Claudius","date":"Shortly after","desc":""},{"id":"hamlet-003-t3","title":"Drinks poisoned wine, dies","date":"Act 5","desc":""}],"notes":[{"id":"hamlet-003-note-1","content":"Seems, madam! Nay, it is; I know not 'seems'","createdAt":1700000000000},{"id":"hamlet-003-note-2","content":"Cannot see Hamlet's grief","createdAt":1700000000000},{"id":"hamlet-003-note-3","content":"Dies from poisoned wine meant for Hamlet","createdAt":1700000000000}],"order":2,"createdAt":1700000000000,"updatedAt":1700000000000},{"id":"hamlet-004","name":"Ophelia","backstory":"Daughter of Polonius, sister of Laertes, and Hamlet's love interest. She is obedient to her father and brother, torn between her love for Hamlet and her duty to her family.","selfEsteem":[2,1,0],"socialReputation":[3,2,1],"arcPoints":[-1,-1,-1],"relationships":[{"targetId":"hamlet-001","type":"lover","desc":""},{"targetId":"hamlet-005","type":"daughter-father","desc":""},{"targetId":"hamlet-007","type":"sister-brother","desc":""}],"timeline":[{"id":"hamlet-004-t1","title":"Relationship with Hamlet","date":"Before play","desc":""},{"id":"hamlet-004-t2","title":"Father forbids her see Hamlet","date":"Act 1","desc":""},{"id":"hamlet-004-t3","title":"Hamlet rejects her cruelly","date":"Act 3","desc":""},{"id":"hamlet-004-t4","title":"Goes mad, drowns","date":"Act 4","desc":""}],"notes":[{"id":"hamlet-004-note-1","content":"I loved you once","createdAt":1700000000000},{"id":"hamlet-004-note-2","content":"Laertes warns her about Hamlet","createdAt":1700000000000},{"id":"hamlet-004-note-3","content":"Distribution of flowers symbolizes madness","createdAt":1700000000000}],"order":3,"createdAt":1700000000000,"updatedAt":1700000000000},{"id":"hamlet-005","name":"Polonius","backstory":"Chief counselor to King Claudius, father of Ophelia and Laertes. A verbose, self-important politician who spies on others and is ultimately killed by Hamlet.","selfEsteem":[4,3,2],"socialReputation":[4,3,3],"arcPoints":[0,0,-1],"relationships":[{"targetId":"hamlet-004","type":"father-daughter","desc":""},{"targetId":"hamlet-007","type":"father-son","desc":""},{"targetId":"hamlet-002","type":"advisor","desc":""},{"targetId":"hamlet-001","type":"advisor-subject","desc":""}],"timeline":[{"id":"hamlet-005-t1","title":"Advises Laertes","date":"Act 1","desc":""},{"id":"hamlet-005-t2","title":"Spies on Hamlet and Ophelia","date":"Act 2","desc":""},{"id":"hamlet-005-t3","title":"Hides in Gertrude's chamber","date":"Act 3","desc":""},{"id":"hamlet-005-t4","title":"Hamlet kills him","date":"Act 3","desc":""}],"notes":[{"id":"hamlet-005-note-1","content":"To thine own self be true","createdAt":1700000000000},{"id":"hamlet-005-note-2","content":"Overbearing father","createdAt":1700000000000},{"id":"hamlet-005-note-3","content":"Thinks Hamlet is mad for love of Ophelia","createdAt":1700000000000}],"order":4,"createdAt":1700000000000,"updatedAt":1700000000000},{"id":"hamlet-006","name":"Horatio","backstory":"Hamlet's closest friend and confidant. Educated at Wittenberg, he is the only person Hamlet trusts completely. He witnesses the ghost and helps Hamlet throughout.","selfEsteem":[4,4,4],"socialReputation":[2,2,3],"arcPoints":[2,2,1],"relationships":[{"targetId":"hamlet-001","type":"friend","desc":""}],"timeline":[{"id":"hamlet-006-t1","title":"Sees the ghost with Hamlet","date":"Act 1","desc":""},{"id":"hamlet-006-t2","title":"Helps Hamlet with the play","date":"Act 2","desc":""},{"id":"hamlet-006-t3","title":"Watches Ophelia's funeral","date":"Act 5","desc":""},{"id":"hamlet-006-t4","title":"Survives, promises to tell story","date":"Act 5","desc":""}],"notes":[{"id":"hamlet-006-note-1","content":"Horatio is a scholar, like Hamlet","createdAt":1700000000000},{"id":"hamlet-006-note-2","content":"The only one who knows Hamlet's plan","createdAt":1700000000000},{"id":"hamlet-006-note-3","content":"Represents loyalty and reason","createdAt":1700000000000}],"order":5,"createdAt":1700000000000,"updatedAt":1700000000000},{"id":"hamlet-007","name":"Laertes","backstory":"Son of Polonius, brother of Ophelia. He returns from France to avenge his father's death. His need for revenge parallels Hamlet's but is more immediate.","selfEsteem":[3,2,1],"socialReputation":[3,4,2],"arcPoints":[0,-2,-1],"relationships":[{"targetId":"hamlet-005","type":"son-father","desc":""},{"targetId":"hamlet-004","type":"brother-sister","desc":""},{"targetId":"hamlet-001","type":"rival","desc":""}],"timeline":[{"id":"hamlet-007-t1","title":"Leaves for France","date":"Act 1","desc":""},{"id":"hamlet-007-t2","title":"Returns for father's funeral","date":"Act 4","desc":""},{"id":"hamlet-007-t3","title":"Conspires with Claudius against Hamlet","date":"Act 4","desc":""},{"id":"hamlet-007-t4","title":"Killed by poisoned sword","date":"Act 5","desc":""}],"notes":[{"id":"hamlet-007-note-1","content":"A king, though never so wise, may be verified in this","createdAt":1700000000000},{"id":"hamlet-007-note-2","content":"His revenge is swift and direct","createdAt":1700000000000},{"id":"hamlet-007-note-3","content":"Killed by his own poisoned blade","createdAt":1700000000000}],"order":6,"createdAt":1700000000000,"updatedAt":1700000000000}]}}</script>
+
   <script>
+    const SCHEMA_VERSION = 1;
+
+    function normalizeText(value) {
+      return value === null || value === undefined ? '' : String(value);
+    }
+
+    function toFiniteNumber(value, fallback) {
+      let n = NaN;
+      if (typeof value === 'number') {
+        n = value;
+      } else if (typeof value === 'string' && value.trim() !== '') {
+        n = Number(value);
+      }
+      return Number.isFinite(n) ? n : fallback;
+    }
+
+    function clampNumber(value, min, max, fallback = 0) {
+      const n = toFiniteNumber(value, NaN);
+      if (!Number.isFinite(n)) return fallback;
+      return Math.min(Math.max(n, min), max);
+    }
+
+    function toTimestamp(value, fallback) {
+      const n = toFiniteNumber(value, NaN);
+      return Number.isFinite(n) && n > 0 ? n : fallback;
+    }
+
+    function generateEntityId() {
+      if (typeof crypto !== 'undefined' && crypto && typeof crypto.randomUUID === 'function') {
+        return crypto.randomUUID();
+      }
+      return 'id-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
+    }
+
+    function computeArcPoints(selfEsteem, socialReputation) {
+      return [0, 1, 2].map(i => (selfEsteem[i] || 0) - (socialReputation[i] || 0));
+    }
+
+    function buildProfileArrays(source) {
+      const seArr = Array.isArray(source.selfEsteem) ? source.selfEsteem
+        : (Array.isArray(source.se) ? source.se : null);
+      const srArr = Array.isArray(source.socialReputation) ? source.socialReputation
+        : (Array.isArray(source.sr) ? source.sr : null);
+      const hasSeSrFields = Boolean(seArr || srArr) || [1, 2, 3].some(i =>
+        source['se' + i] !== undefined || source['sr' + i] !== undefined
+      );
+
+      let selfEsteem = [0, 0, 0];
+      let socialReputation = [0, 0, 0];
+
+      if (hasSeSrFields) {
+        selfEsteem = [0, 1, 2].map(i =>
+          clampNumber(seArr ? seArr[i] : source['se' + (i + 1)], 0, 5, 0)
+        );
+        socialReputation = [0, 1, 2].map(i =>
+          clampNumber(srArr ? srArr[i] : source['sr' + (i + 1)], 0, 5, 0)
+        );
+      } else if (Array.isArray(source.arcPoints) &&
+                 source.arcPoints.some(v => Number.isFinite(toFiniteNumber(v, NaN)))) {
+        // Legacy fallback when only arcPoints were exported: preserve the SE-SR difference.
+        const arcs = [0, 1, 2].map(i => clampNumber(source.arcPoints[i], -5, 5, 0));
+        selfEsteem = arcs.map(a => (a >= 0 ? a : 0));
+        socialReputation = arcs.map(a => (a < 0 ? -a : 0));
+      }
+
+      const arcPoints = [0, 1, 2].map(i => selfEsteem[i] - socialReputation[i]);
+      return { selfEsteem, socialReputation, arcPoints };
+    }
+
+    function uniqueItemId(preferred, seenIds) {
+      let id = preferred !== undefined && preferred !== null ? String(preferred).trim() : '';
+      if (!id || seenIds.has(id)) {
+        do {
+          id = generateEntityId();
+        } while (seenIds.has(id));
+      }
+      seenIds.add(id);
+      return id;
+    }
+
+    function normalizeCharacter(raw, index = 0) {
+      const source = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
+      const now = Date.now();
+      const hasId = source.id !== undefined && source.id !== null && String(source.id).trim() !== '';
+      const id = hasId ? String(source.id) : uniqueItemId(null, new Set());
+      const profile = buildProfileArrays(source);
+
+      const relationships = [];
+      const seenTargets = new Set();
+      const rawRels = Array.isArray(source.relationships) ? source.relationships : [];
+      rawRels.forEach(item => {
+        if (!item || typeof item !== 'object') return;
+        const targetId = item.targetId !== undefined && item.targetId !== null ? String(item.targetId).trim() : '';
+        if (!targetId || targetId === id || seenTargets.has(targetId)) return;
+        seenTargets.add(targetId);
+        relationships.push({
+          targetId,
+          type: normalizeText(item.type).trim() || 'related',
+          desc: normalizeText(item.desc !== undefined ? item.desc : item.description).trim()
+        });
+      });
+
+      const timeline = [];
+      const timelineIds = new Set();
+      const rawTimeline = Array.isArray(source.timeline) ? source.timeline : [];
+      rawTimeline.forEach(item => {
+        if (typeof item === 'string') {
+          const title = item.trim();
+          if (!title) return;
+          timeline.push({ id: uniqueItemId(null, timelineIds), title, date: '', desc: '' });
+          return;
+        }
+        if (!item || typeof item !== 'object') return;
+        const title = normalizeText(item.title !== undefined ? item.title : item.event).trim();
+        if (!title) return;
+        timeline.push({
+          id: uniqueItemId(item.id, timelineIds),
+          title,
+          date: normalizeText(item.date).trim(),
+          desc: normalizeText(item.desc !== undefined ? item.desc : item.description).trim()
+        });
+      });
+
+      const notes = [];
+      const noteIds = new Set();
+      const rawNotes = Array.isArray(source.notes) ? source.notes : [];
+      rawNotes.forEach(item => {
+        if (typeof item === 'string') {
+          const content = item.trim();
+          if (!content) return;
+          notes.push({ id: uniqueItemId(null, noteIds), content, createdAt: now });
+          return;
+        }
+        if (!item || typeof item !== 'object') return;
+        const content = normalizeText(item.content !== undefined ? item.content : item.text).trim();
+        if (!content) return;
+        notes.push({
+          id: uniqueItemId(item.id, noteIds),
+          content,
+          createdAt: toTimestamp(item.createdAt, now)
+        });
+      });
+
+      const createdAt = toTimestamp(source.createdAt, now);
+      return {
+        id,
+        name: normalizeText(source.name).trim() || 'Unnamed',
+        backstory: normalizeText(source.backstory),
+        selfEsteem: profile.selfEsteem,
+        socialReputation: profile.socialReputation,
+        arcPoints: profile.arcPoints,
+        relationships,
+        timeline,
+        notes,
+        order: toFiniteNumber(source.order, index),
+        createdAt,
+        updatedAt: toTimestamp(source.updatedAt, createdAt)
+      };
+    }
+
+    function ensureUniqueCharacterIds(characters) {
+      const usedIds = new Set();
+      return characters.map(c => {
+        let id = String(c.id);
+        if (usedIds.has(id)) {
+          id = uniqueItemId(null, usedIds);
+          return { ...c, id };
+        }
+        usedIds.add(id);
+        return c;
+      });
+    }
+
+    function slugifyFilename(text, fallback = 'project') {
+      const slug = normalizeText(text).toLowerCase().trim()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '')
+        .slice(0, 80);
+      return slug || fallback;
+    }
+
+    function buildProjectBackup({ name, author, characters } = {}) {
+      const chars = (Array.isArray(characters) ? characters : [])
+        .filter(c => c && typeof c === 'object' && !Array.isArray(c))
+        .map((c, i) => normalizeCharacter(c, i));
+      const uniqueChars = ensureUniqueCharacterIds(chars);
+      return {
+        schemaVersion: SCHEMA_VERSION,
+        app: 'persona',
+        exportedAt: new Date().toISOString(),
+        project: {
+          name: normalizeText(name).trim() || 'Untitled Project',
+          author: normalizeText(author),
+          characters: uniqueChars
+        }
+      };
+    }
+
+    function parseImportPayload(payload) {
+      if (payload && typeof payload === 'object' && !Array.isArray(payload) &&
+          payload.schemaVersion !== undefined && Number(payload.schemaVersion) > SCHEMA_VERSION) {
+        throw new Error('This backup uses a newer schema version (v' + payload.schemaVersion + ') than this app supports.');
+      }
+
+      let list = null;
+      if (Array.isArray(payload)) {
+        list = payload;
+      } else if (payload && typeof payload === 'object') {
+        if (Array.isArray(payload.characters)) {
+          list = payload.characters;
+        } else if (payload.project && typeof payload.project === 'object' && !Array.isArray(payload.project) &&
+                   Array.isArray(payload.project.characters)) {
+          list = payload.project.characters;
+        } else if (Array.isArray(payload.project)) {
+          list = payload.project;
+        }
+      }
+
+      if (!list) {
+        throw new Error('Unsupported JSON format. Import a Persona JSON backup or a character array.');
+      }
+      const objects = list.filter(c => c && typeof c === 'object' && !Array.isArray(c));
+      if (objects.length === 0) {
+        throw new Error('No characters found in this file.');
+      }
+      return objects;
+    }
+
+    function buildImportedCharacters(rawList, existingCharacters = []) {
+      const existing = Array.isArray(existingCharacters) ? existingCharacters : [];
+      const list = Array.isArray(rawList) ? rawList : [];
+      const existingIds = new Set(existing.map(c => String(c.id)));
+      const usedIds = new Set(existingIds);
+      const idMap = new Map();
+      const finalIdByName = new Map();
+      existing.forEach(c => {
+        const name = normalizeText(c.name).trim();
+        if (name && !finalIdByName.has(name)) finalIdByName.set(name, String(c.id));
+      });
+
+      let nextOrder = existing.reduce((max, c) => {
+        const order = toFiniteNumber(c.order, 0);
+        return Math.max(max, order);
+      }, -1) + 1;
+
+      const staged = [];
+      let skipped = 0;
+
+      list.forEach((raw, i) => {
+        if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return;
+        const norm = normalizeCharacter(raw, i);
+        const oldId = norm.id;
+        const existingFinalId = finalIdByName.get(norm.name);
+
+        if (existingFinalId !== undefined) {
+          if (!idMap.has(oldId)) idMap.set(oldId, existingFinalId);
+          skipped++;
+          return;
+        }
+
+        let newId;
+        do {
+          newId = generateEntityId();
+        } while (usedIds.has(newId));
+        usedIds.add(newId);
+
+        norm.id = newId;
+        norm.order = nextOrder++;
+        if (!idMap.has(oldId)) idMap.set(oldId, newId);
+        finalIdByName.set(norm.name, newId);
+
+        const nameRels = (Array.isArray(raw.relationships) ? raw.relationships : [])
+          .filter(r => r && typeof r === 'object' && !r.targetId && typeof r.character === 'string' && r.character.trim());
+        staged.push({ norm, nameRels });
+      });
+
+      staged.forEach(({ norm, nameRels }) => {
+        const finalRels = [];
+        const seenTargets = new Set();
+        const addRel = (targetId, type, desc) => {
+          if (!targetId || targetId === norm.id || seenTargets.has(targetId)) return;
+          seenTargets.add(targetId);
+          finalRels.push({
+            targetId,
+            type: normalizeText(type).trim() || 'related',
+            desc: normalizeText(desc).trim()
+          });
+        };
+
+        norm.relationships.forEach(r => {
+          const mapped = idMap.get(r.targetId) || (existingIds.has(r.targetId) ? r.targetId : null);
+          addRel(mapped, r.type, r.desc);
+        });
+        nameRels.forEach(r => {
+          const mapped = finalIdByName.get(r.character.trim()) || null;
+          const desc = r.desc !== undefined ? r.desc : r.description;
+          addRel(mapped, r.type, desc);
+        });
+
+        norm.relationships = finalRels;
+      });
+
+      return {
+        characters: staged.map(s => s.norm),
+        added: staged.length,
+        skipped
+      };
+    }
+
+    function csvEscape(value, formulaGuard = false) {
+      let s = normalizeText(value);
+      if (formulaGuard && /^[=+\-@]/.test(s)) s = "'" + s;
+      return '"' + s.replace(/"/g, '""') + '"';
+    }
+
+    function unescapeCsvText(value) {
+      return normalizeText(value).replace(/^'(?=[=+\-@])/, '');
+    }
+
+    function parseCsv(text) {
+      const input = normalizeText(text).replace(/^\uFEFF/, '');
+      const rows = [];
+      let row = [];
+      let field = '';
+      let inQuotes = false;
+
+      for (let i = 0; i < input.length; i++) {
+        const ch = input[i];
+        if (inQuotes) {
+          if (ch === '"') {
+            if (input[i + 1] === '"') {
+              field += '"';
+              i++;
+            } else {
+              inQuotes = false;
+            }
+          } else {
+            field += ch;
+          }
+        } else if (ch === '"' && field === '') {
+          inQuotes = true;
+        } else if (ch === ',') {
+          row.push(field);
+          field = '';
+        } else if (ch === '\r' || ch === '\n') {
+          if (ch === '\r' && input[i + 1] === '\n') i++;
+          row.push(field);
+          field = '';
+          if (row.length > 1 || row[0] !== '') rows.push(row);
+          row = [];
+        } else {
+          field += ch;
+        }
+      }
+
+      if (field !== '' || row.length > 0) {
+        row.push(field);
+        if (row.length > 1 || row[0] !== '') rows.push(row);
+      }
+      return rows;
+    }
+
+    function charactersToCsv(characters) {
+      const list = (Array.isArray(characters) ? characters : []).map((c, i) => normalizeCharacter(c, i));
+      const headers = ['name', 'backstory', 'se1', 'se2', 'se3', 'sr1', 'sr2', 'sr3', 'psychIndex', 'arcPoints', 'relationships', 'notes'];
+      const lines = [headers.map(h => csvEscape(h)).join(',')];
+
+      list.forEach(c => {
+        const totalIndex = c.arcPoints.reduce((a, b) => a + b, 0);
+        const rels = c.relationships.map(r => {
+          const target = list.find(ch => ch.id === r.targetId);
+          return target ? `${target.name}:${r.type}` : '';
+        }).filter(Boolean).join('; ');
+        const notes = c.notes.map(n => n.content).join('; ');
+
+        lines.push([
+          csvEscape(c.name, true),
+          csvEscape(c.backstory, true),
+          csvEscape(c.selfEsteem[0]),
+          csvEscape(c.selfEsteem[1]),
+          csvEscape(c.selfEsteem[2]),
+          csvEscape(c.socialReputation[0]),
+          csvEscape(c.socialReputation[1]),
+          csvEscape(c.socialReputation[2]),
+          csvEscape(totalIndex),
+          csvEscape(c.arcPoints.join(';')),
+          csvEscape(rels, true),
+          csvEscape(notes, true)
+        ].join(','));
+      });
+
+      return lines.join('\r\n') + '\r\n';
+    }
+
+    function parseCharactersCsv(text) {
+      const rows = parseCsv(text);
+      if (rows.length === 0) throw new Error('CSV file is empty.');
+
+      const headers = rows[0].map(h => h.trim());
+      const lowerHeaders = headers.map(h => h.toLowerCase());
+      if (lowerHeaders.includes('project title') || lowerHeaders.includes('character name')) {
+        throw new Error('Character Bible CSV exports cannot be imported. Use a JSON backup to restore data.');
+      }
+
+      const nameIdx = lowerHeaders.indexOf('name');
+      if (nameIdx === -1) throw new Error('CSV is missing a "name" column.');
+
+      const idx = name => lowerHeaders.indexOf(String(name).toLowerCase());
+      const seSrKeys = ['se1', 'se2', 'se3', 'sr1', 'sr2', 'sr3'];
+      const presentSeSr = seSrKeys.filter(k => idx(k) !== -1);
+      const result = [];
+
+      for (let i = 1; i < rows.length; i++) {
+        const cells = rows[i];
+        if (cells.every(c => String(c).trim() === '')) continue;
+        const get = key => {
+          const pos = idx(key);
+          return pos === -1 ? '' : normalizeText(cells[pos]);
+        };
+
+        const name = unescapeCsvText(cells[nameIdx]).trim();
+        if (!name) continue;
+
+        const raw = {
+          name,
+          backstory: unescapeCsvText(get('backstory')),
+          relationships: [],
+          notes: []
+        };
+
+        if (presentSeSr.length > 0) {
+          presentSeSr.forEach(k => { raw[k] = get(k); });
+        } else {
+          const arcText = get('arcPoints');
+          const arcs = arcText.split(/[;|]/).map(s => s.trim()).filter(s => s !== '')
+            .map(Number).filter(n => Number.isFinite(n));
+          if (arcs.length > 0) raw.arcPoints = arcs;
+        }
+
+        const relText = unescapeCsvText(get('relationships'));
+        if (relText.trim()) {
+          relText.split(';').forEach(part => {
+            const entry = part.trim();
+            if (!entry) return;
+            const colon = entry.indexOf(':');
+            const charName = (colon === -1 ? entry : entry.slice(0, colon)).trim();
+            const relType = (colon === -1 ? '' : entry.slice(colon + 1)).trim() || 'related';
+            if (charName) raw.relationships.push({ character: charName, type: relType });
+          });
+        }
+
+        const notesText = unescapeCsvText(get('notes'));
+        if (notesText.trim()) {
+          raw.notes = notesText.split(';').map(s => s.trim()).filter(Boolean);
+        }
+
+        result.push(raw);
+      }
+
+      if (result.length === 0) throw new Error('No character rows found in this CSV file.');
+      return result;
+    }
+
+    function parseImportText(content, filename = '') {
+      const lowerName = normalizeText(filename).toLowerCase();
+      if (lowerName.endsWith('.csv')) {
+        return parseCharactersCsv(content);
+      }
+      const trimmed = normalizeText(content).trim().replace(/^\uFEFF/, '');
+      if (lowerName.endsWith('.json') || trimmed.startsWith('{') || trimmed.startsWith('[')) {
+        let data;
+        try {
+          data = JSON.parse(normalizeText(content).replace(/^\uFEFF/, ''));
+        } catch (err) {
+          throw new Error('Invalid JSON: ' + err.message);
+        }
+        return parseImportPayload(data);
+      }
+      return parseCharactersCsv(content);
+    }
+
+    function readJsonStorage(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw === null ? fallback : JSON.parse(raw);
+      } catch (err) {
+        console.error('Storage read failed for ' + key + ':', err);
+        return fallback;
+      }
+    }
+
     const App = {
       currentUser: null,
       currentCharacter: null,
       characters: [],
+      compareSelected: [],
       currentTab: 'details',
       graphColors: [],
       graphAxisColor: '',
@@ -2167,23 +2675,14 @@
         }
       },
 
-      loadProjectSettings() {
-        const settings = JSON.parse(localStorage.getItem('rolecall-project') || '{}');
-        this.projectTitle = settings.title || 'Untitled';
-        this.projectAuthor = settings.author || '';
+      saveProjectSettings(title, author) {
+        const cleanTitle = normalizeText(title).trim() || 'Untitled';
+        this.projectTitle = cleanTitle;
+        this.projectAuthor = normalizeText(author).trim();
+        const saved = this.saveProjectData();
         const titleEl = document.getElementById('projectTitle');
         if (titleEl) titleEl.textContent = this.projectTitle;
-      },
-
-      saveProjectSettings(title, author) {
-        this.projectTitle = title || 'Untitled';
-        this.projectAuthor = author || '';
-        localStorage.setItem('rolecall-project', JSON.stringify({
-          title: this.projectTitle,
-          author: this.projectAuthor
-        }));
-          const titleEl = document.getElementById('projectTitle');
-        if (titleEl) titleEl.textContent = this.projectTitle;
+        return saved;
       },
 
       // Project Management Functions
@@ -2192,14 +2691,17 @@
       },
 
       getProjectList() {
-        const list = JSON.parse(localStorage.getItem('rolecall-projects') || '[]');
+        const stored = readJsonStorage('rolecall-projects', []);
+        const list = Array.isArray(stored) ? stored.filter(pid => typeof pid === 'string') : [];
         return list.map(pid => {
-          const data = JSON.parse(localStorage.getItem('rolecall-project-' + pid) || '{}');
+          const raw = readJsonStorage('rolecall-project-' + pid, {});
+          const data = (raw && typeof raw === 'object' && !Array.isArray(raw)) ? raw : {};
+          const chars = Array.isArray(data.characters) ? data.characters : [];
           return {
             id: pid,
-            name: data.name || 'Untitled Project',
-            characterCount: (data.characters || []).length,
-            updatedAt: data.updatedAt || data.createdAt || Date.now()
+            name: normalizeText(data.name || data.title).trim() || 'Untitled Project',
+            characterCount: chars.length,
+            updatedAt: data.updatedAt || data.createdAt || 0
           };
         }).sort((a, b) => b.updatedAt - a.updatedAt);
       },
@@ -2216,66 +2718,87 @@
 
       loadProjectData() {
         const projectId = this.getCurrentProjectId();
-        if (!projectId) {
-          this.characters = [];
-          this.projectTitle = 'Untitled';
-          this.projectAuthor = '';
-          return;
-        }
-        
-        const data = JSON.parse(localStorage.getItem('rolecall-project-' + projectId) || '{}');
-        this.characters = data.characters || [];
-        this.projectTitle = data.title || data.name || 'Untitled';
-        this.projectAuthor = data.author || '';
-        
+        this.currentProjectId = projectId || null;
+        this.currentCharacter = null;
+        this.compareSelected = [];
+        this.hideAllViews();
+
+        const raw = projectId ? readJsonStorage('rolecall-project-' + projectId, {}) : {};
+        const data = (raw && typeof raw === 'object' && !Array.isArray(raw)) ? raw : {};
+        const rawChars = projectId && Array.isArray(data.characters)
+          ? data.characters.filter(c => c && typeof c === 'object' && !Array.isArray(c))
+          : [];
+
+        this.characters = ensureUniqueCharacterIds(rawChars.map((c, i) => normalizeCharacter(c, i)));
+        this.projectTitle = projectId
+          ? (normalizeText(data.name || data.title).trim() || 'Untitled Project')
+          : 'Untitled';
+        this.projectAuthor = projectId ? normalizeText(data.author || '') : '';
+
         this.renderCharacterList();
         this.renderEmptyState();
         this.updateProjectSelector();
-        
+
         const titleEl = document.getElementById('projectTitle');
         if (titleEl) titleEl.textContent = this.projectTitle;
       },
 
       saveProjectData() {
         const projectId = this.getCurrentProjectId();
-        if (!projectId) return;
-        
-        const existing = JSON.parse(localStorage.getItem('rolecall-project-' + projectId) || '{}');
+        if (!projectId) return false;
+
+        const rawExisting = readJsonStorage('rolecall-project-' + projectId, {});
+        const existing = (rawExisting && typeof rawExisting === 'object' && !Array.isArray(rawExisting)) ? rawExisting : {};
+        const resolvedName = normalizeText(this.projectTitle || existing.name || existing.title || 'Untitled Project').trim() || 'Untitled Project';
+        this.projectTitle = resolvedName;
+        this.projectAuthor = normalizeText(this.projectAuthor);
+
         const data = {
           ...existing,
           id: projectId,
-          name: existing.name || 'Untitled Project',
-          title: this.projectTitle,
+          name: resolvedName,
+          title: resolvedName,
           author: this.projectAuthor,
           characters: this.characters,
           updatedAt: Date.now()
         };
-        localStorage.setItem('rolecall-project-' + projectId, JSON.stringify(data));
-        
+        try {
+          localStorage.setItem('rolecall-project-' + projectId, JSON.stringify(data));
+        } catch (err) {
+          console.error('Save failed:', err);
+          this.showToast('Could not save project: ' + err.message, 'error');
+          return false;
+        }
+
+        const titleEl = document.getElementById('projectTitle');
+        if (titleEl) titleEl.textContent = this.projectTitle;
         this.updateProjectSelector();
+        return true;
       },
 
-      createProject(name) {
+      createProject(name, author = '') {
+        const cleanName = normalizeText(name).trim() || 'New Project';
         const projectId = this.generateProjectId();
-        const projectList = JSON.parse(localStorage.getItem('rolecall-projects') || '[]');
-        
+        const rawList = readJsonStorage('rolecall-projects', []);
+        const projectList = Array.isArray(rawList) ? rawList.slice() : [];
+
         const projectData = {
           id: projectId,
-          name: name || 'New Project',
-          title: name || 'Untitled',
-          author: '',
+          name: cleanName,
+          title: cleanName,
+          author: normalizeText(author),
           characters: [],
           createdAt: Date.now(),
           updatedAt: Date.now()
         };
-        
+
         localStorage.setItem('rolecall-project-' + projectId, JSON.stringify(projectData));
         projectList.push(projectId);
         localStorage.setItem('rolecall-projects', JSON.stringify(projectList));
-        
+
         this.setCurrentProject(projectId);
-        this.showToast('Project created: ' + name, 'success');
-        
+        this.showToast('Project created: ' + cleanName, 'success');
+
         return projectId;
       },
 
@@ -2286,7 +2809,8 @@
         localStorage.removeItem('rolecall-project-' + projectId);
         
         // Remove from project list
-        const projectList = JSON.parse(localStorage.getItem('rolecall-projects') || '[]');
+        const rawList = readJsonStorage('rolecall-projects', []);
+        const projectList = Array.isArray(rawList) ? rawList : [];
         const newList = projectList.filter(id => id !== projectId);
         localStorage.setItem('rolecall-projects', JSON.stringify(newList));
         
@@ -2299,18 +2823,21 @@
           }
         }
         
+        this.updateProjectSelector();
         this.showToast('Project deleted', 'success');
       },
 
       renameProject(projectId, newName) {
-        if (!projectId || !newName) return;
-        
-        const data = JSON.parse(localStorage.getItem('rolecall-project-' + projectId) || '{}');
+        if (!projectId || !normalizeText(newName).trim()) return;
+        newName = newName.trim();
+
+        const rawData = readJsonStorage('rolecall-project-' + projectId, {});
+        const data = (rawData && typeof rawData === 'object' && !Array.isArray(rawData)) ? rawData : {};
         data.name = newName;
         data.title = newName;
         data.updatedAt = Date.now();
         localStorage.setItem('rolecall-project-' + projectId, JSON.stringify(data));
-        
+
         if (this.getCurrentProjectId() === projectId) {
           this.projectTitle = newName;
           const titleEl = document.getElementById('projectTitle');
@@ -2322,65 +2849,92 @@
       },
 
       exportProject(projectId) {
-        if (!projectId) return;
-        
-        const data = JSON.parse(localStorage.getItem('rolecall-project-' + projectId) || '{}');
-        const exportData = {
-          version: '1.0',
-          exportedAt: new Date().toISOString(),
-          project: {
-            name: data.name,
-            title: data.title,
-            author: data.author,
-            characters: data.characters
-          }
-        };
-        
-        const filename = (data.name || 'project').toLowerCase().replace(/\s+/g, '-') + '.json';
-        this.downloadFile(JSON.stringify(exportData, null, 2), filename, 'application/json');
+        if (!projectId) return false;
+
+        const raw = readJsonStorage('rolecall-project-' + projectId, {});
+        const data = (raw && typeof raw === 'object' && !Array.isArray(raw)) ? raw : {};
+        const backup = buildProjectBackup({
+          name: data.name || data.title || 'Untitled Project',
+          author: data.author || '',
+          characters: Array.isArray(data.characters) ? data.characters : []
+        });
+
+        const filename = slugifyFilename(backup.project.name, 'project') + '-backup.json';
+        this.downloadFile(JSON.stringify(backup, null, 2), filename, 'application/json');
         this.showToast('Project exported', 'success');
+        return true;
       },
 
       updateProjectSelector() {
         const selector = document.getElementById('projectSelector');
         if (!selector) return;
-        
+
         const projects = this.getProjectList();
         const currentId = this.getCurrentProjectId();
         const current = projects.find(p => p.id === currentId);
-        
-        selector.innerHTML = `<span class="project-selector-label">${current ? current.name : 'Select Project'}</span><div class="project-dropdown" id="projectDropdown"><div class="project-dropdown-header">Projects</div><div class="project-list" id="projectList"></div><div class="project-dropdown-footer"><button class="btn btn-secondary btn-small" id="newProjectBtn">+ New Project</button><button class="btn btn-secondary btn-small" id="manageProjectsBtn">Manage</button></div></div>`;
+
+        let label = selector.querySelector('.project-selector-label');
+        if (!label || !selector.querySelector('#projectDropdown')) {
+          selector.textContent = '';
+          label = document.createElement('span');
+          label.className = 'project-selector-label';
+          selector.appendChild(label);
+
+          const dropdown = document.createElement('div');
+          dropdown.className = 'project-dropdown';
+          dropdown.id = 'projectDropdown';
+
+          const header = document.createElement('div');
+          header.className = 'project-dropdown-header';
+          header.textContent = 'Projects';
+          dropdown.appendChild(header);
+
+          const list = document.createElement('div');
+          list.className = 'project-list';
+          list.id = 'projectList';
+          dropdown.appendChild(list);
+
+          const footer = document.createElement('div');
+          footer.className = 'project-dropdown-footer';
+          const newBtn = document.createElement('button');
+          newBtn.type = 'button';
+          newBtn.className = 'btn btn-secondary btn-small';
+          newBtn.id = 'newProjectBtn';
+          newBtn.textContent = '+ New Project';
+          footer.appendChild(newBtn);
+
+          const manageBtn = document.createElement('button');
+          manageBtn.type = 'button';
+          manageBtn.className = 'btn btn-secondary btn-small';
+          manageBtn.id = 'manageProjectsBtn';
+          manageBtn.textContent = 'Manage';
+          footer.appendChild(manageBtn);
+
+          dropdown.appendChild(footer);
+          selector.appendChild(dropdown);
+        }
+
+        label.textContent = current ? current.name : 'Select Project';
       },
 
       renderProjectDropdown() {
         const list = document.getElementById('projectList');
         if (!list) return;
-        
+
         const projects = this.getProjectList();
         const currentId = this.getCurrentProjectId();
-        
+
         if (projects.length === 0) {
           list.innerHTML = '<div class="project-item">No projects</div>';
           return;
         }
-        
+
         list.innerHTML = projects.map(p => `
-          <div class="project-item ${p.id === currentId ? 'active' : ''}" data-id="${p.id}">
+          <div class="project-item ${p.id === currentId ? 'active' : ''}" data-id="${this.escapeHtml(p.id)}">
             <div class="project-item-name">${this.escapeHtml(p.name)}</div>
             <div class="project-item-count">${p.characterCount} characters</div>
           </div>
         `).join('');
-        
-        // Add click handlers
-        list.querySelectorAll('.project-item').forEach(item => {
-          item.addEventListener('click', () => {
-            const pid = item.dataset.id;
-            if (pid && pid !== currentId) {
-              this.setCurrentProject(pid);
-              document.getElementById('projectSelector').classList.remove('open');
-            }
-          });
-        });
       },
 
       renderProjectManageList() {
@@ -2402,9 +2956,9 @@
               <div class="project-manage-meta">${p.characterCount} characters | Last updated: ${new Date(p.updatedAt).toLocaleDateString()}</div>
             </div>
             <div class="project-manage-actions">
-              <button class="btn btn-secondary rename-project-btn" data-id="${p.id}" data-name="${this.escapeHtml(p.name)}">Rename</button>
-              <button class="btn btn-secondary export-project-btn" data-id="${p.id}">Export</button>
-              <button class="btn btn-danger delete-project-btn" data-id="${p.id}" ${projects.length === 1 ? 'disabled' : ''}>Delete</button>
+              <button class="btn btn-secondary rename-project-btn" data-id="${this.escapeHtml(p.id)}" data-name="${this.escapeHtml(p.name)}">Rename</button>
+              <button class="btn btn-secondary export-project-btn" data-id="${this.escapeHtml(p.id)}">Export</button>
+              <button class="btn btn-danger delete-project-btn" data-id="${this.escapeHtml(p.id)}" ${projects.length === 1 ? 'disabled' : ''}>Delete</button>
             </div>
           </div>
         `).join('');
@@ -2565,7 +3119,6 @@
         localStorage.setItem('rolecall-user', JSON.stringify(this.currentUser));
         
         this.checkFirstUse();
-        this.loadProjectData();
         return true;
       },
 
@@ -2573,28 +3126,18 @@
         this.saveUserData();
         localStorage.removeItem('rolecall-user');
         this.currentUser = null;
+        this.currentCharacter = null;
         this.characters = [];
+        this.compareSelected = [];
+        this.hideAllViews();
+        this.renderCharacterList();
         document.getElementById('authScreen').style.display = 'flex';
         document.getElementById('appScreen').style.display = 'none';
       },
 
-      initUserData() {
-        const userKey = `rolecall-data-${this.currentUser.username}`;
-        localStorage.setItem(userKey, JSON.stringify([]));
-        this.characters = [];
-        this.renderCharacterList();
-      },
-
-      loadUserData() {
-        const userKey = `rolecall-data-${this.currentUser.username}`;
-        const data = localStorage.getItem(userKey);
-        this.characters = data ? JSON.parse(data) : [];
-        this.renderCharacterList();
-      },
-
       saveUserData() {
         // Save to current project
-        this.saveProjectData();
+        return this.saveProjectData();
       },
 
       showApp() {
@@ -2628,12 +3171,16 @@
         document.getElementById('psychAct3').textContent = psychIndex[2].toFixed(1);
         
         if (this.currentCharacter) {
-          this.currentCharacter.selfEsteem = [se1, se2, se3];
-          this.currentCharacter.socialReputation = [sr1, sr2, sr3];
-          this.currentCharacter.arcPoints = psychIndex;
+          const preview = {
+            ...this.currentCharacter,
+            selfEsteem: [se1, se2, se3],
+            socialReputation: [sr1, sr2, sr3],
+            arcPoints: psychIndex
+          };
+          this.renderArcChart([preview]);
+        } else {
+          this.renderArcChart();
         }
-        
-        this.renderArcChart();
       },
 
       generateSVGArc(char, width = 300, height = 200) {
@@ -2883,30 +3430,28 @@
       },
 
       createCharacter(data) {
-        const se1 = this.clamp(parseFloat(data.se1) || 0, 0, 5);
-        const se2 = this.clamp(parseFloat(data.se2) || 0, 0, 5);
-        const se3 = this.clamp(parseFloat(data.se3) || 0, 0, 5);
-        const sr1 = this.clamp(parseFloat(data.sr1) || 0, 0, 5);
-        const sr2 = this.clamp(parseFloat(data.sr2) || 0, 0, 5);
-        const sr3 = this.clamp(parseFloat(data.sr3) || 0, 0, 5);
-        
-        const arcPoints = [
-          se1 - sr1,
-          se2 - sr2,
-          se3 - sr3
-        ];
-        
+        const se1 = clampNumber(data.se1, 0, 5, 0);
+        const se2 = clampNumber(data.se2, 0, 5, 0);
+        const se3 = clampNumber(data.se3, 0, 5, 0);
+        const sr1 = clampNumber(data.sr1, 0, 5, 0);
+        const sr2 = clampNumber(data.sr2, 0, 5, 0);
+        const sr3 = clampNumber(data.sr3, 0, 5, 0);
+
+        const selfEsteem = [se1, se2, se3];
+        const socialReputation = [sr1, sr2, sr3];
+        const nextOrder = this.characters.reduce((max, c) => Math.max(max, toFiniteNumber(c.order, 0)), -1) + 1;
+
         const character = {
           id: this.generateId(),
-          name: data.name,
-          backstory: data.backstory || '',
-          selfEsteem: [se1, se2, se3],
-          socialReputation: [sr1, sr2, sr3],
-          arcPoints: arcPoints,
+          name: normalizeText(data.name).trim() || 'Unnamed',
+          backstory: normalizeText(data.backstory),
+          selfEsteem,
+          socialReputation,
+          arcPoints: computeArcPoints(selfEsteem, socialReputation),
           relationships: [],
           timeline: [],
           notes: [],
-          order: this.characters.length,
+          order: nextOrder,
           createdAt: Date.now(),
           updatedAt: Date.now()
         };
@@ -2918,46 +3463,55 @@
 
       updateCharacter(id, data) {
         const index = this.characters.findIndex(c => c.id === id);
-        if (index === -1) return;
-        
-        const se1 = this.clamp(parseFloat(data.se1) || 0, 0, 5);
-        const se2 = this.clamp(parseFloat(data.se2) || 0, 0, 5);
-        const se3 = this.clamp(parseFloat(data.se3) || 0, 0, 5);
-        const sr1 = this.clamp(parseFloat(data.sr1) || 0, 0, 5);
-        const sr2 = this.clamp(parseFloat(data.sr2) || 0, 0, 5);
-        const sr3 = this.clamp(parseFloat(data.sr3) || 0, 0, 5);
-        
-        const arcPoints = [
-          se1 - sr1,
-          se2 - sr2,
-          se3 - sr3
-        ];
-        
+        if (index === -1) return false;
+
+        const se1 = clampNumber(data.se1, 0, 5, 0);
+        const se2 = clampNumber(data.se2, 0, 5, 0);
+        const se3 = clampNumber(data.se3, 0, 5, 0);
+        const sr1 = clampNumber(data.sr1, 0, 5, 0);
+        const sr2 = clampNumber(data.sr2, 0, 5, 0);
+        const sr3 = clampNumber(data.sr3, 0, 5, 0);
+
+        const selfEsteem = [se1, se2, se3];
+        const socialReputation = [sr1, sr2, sr3];
+
         this.characters[index] = {
           ...this.characters[index],
-          name: data.name,
-          backstory: data.backstory || '',
-          selfEsteem: [se1, se2, se3],
-          socialReputation: [sr1, sr2, sr3],
-          arcPoints: arcPoints,
+          name: normalizeText(data.name).trim() || 'Unnamed',
+          backstory: normalizeText(data.backstory),
+          selfEsteem,
+          socialReputation,
+          arcPoints: computeArcPoints(selfEsteem, socialReputation),
           updatedAt: Date.now()
         };
-        
-        this.saveUserData();
+
+        const saved = this.saveUserData();
         this.renderCharacterList();
         this.showCharacter(this.characters[index]);
+        return saved;
       },
 
       deleteCharacter(id) {
+        const exists = this.characters.some(c => c.id === id);
+        if (!exists) return false;
+
         this.characters = this.characters.filter(c => c.id !== id);
         this.characters.forEach(c => {
-          c.relationships = c.relationships.filter(r => r.targetId !== id);
+          c.relationships = (Array.isArray(c.relationships) ? c.relationships : [])
+            .filter(r => r && r.targetId !== id);
         });
+        this.compareSelected = (this.compareSelected || []).filter(c => c && c.id !== id);
+
+        const deletedCurrent = Boolean(this.currentCharacter && this.currentCharacter.id === id);
         this.saveUserData();
         this.renderCharacterList();
-        this.currentCharacter = null;
-        document.getElementById('characterView').style.display = 'none';
-        document.getElementById('emptyState').style.display = 'flex';
+
+        if (deletedCurrent) {
+          this.currentCharacter = null;
+          this.hideAllViews();
+          this.renderEmptyState();
+        }
+        return true;
       },
 
       selectCharacter(id) {
@@ -2968,9 +3522,14 @@
       },
 
       showCharacter(character) {
-        this.currentCharacter = character;
-        document.getElementById('emptyState').style.display = 'none';
-        document.getElementById('characterView').style.display = 'block';
+        const live = character ? this.characters.find(c => c.id === character.id) : null;
+        if (!live) {
+          this.renderEmptyState();
+          return false;
+        }
+        character = live;
+        this.currentCharacter = live;
+        this.showView('characterView');
         document.getElementById('mainTitle').textContent = character.name;
 
         document.getElementById('charName').value = character.name;
@@ -3002,39 +3561,43 @@
         this.renderNotes();
         this.renderArcChart();
 
-        // Update relationship web if it's currently visible
-        if (document.getElementById('graphView').style.display === 'block') {
-          this.renderGraph();
-        }
-
         document.querySelectorAll('.character-item').forEach(item => {
           item.classList.toggle('active', item.dataset.id === character.id);
         });
+        return true;
       },
 
       renderEmptyState() {
         const emptyState = document.getElementById('emptyState');
         const characterView = document.getElementById('characterView');
-        if (emptyState && characterView) {
-          if (this.characters.length === 0) {
-            emptyState.style.display = 'flex';
-            characterView.style.display = 'none';
-          } else if (!this.currentCharacter) {
-            emptyState.style.display = 'flex';
-            characterView.style.display = 'none';
-          } else {
-            emptyState.style.display = 'none';
-          }
+        const current = this.currentCharacter
+          ? this.characters.find(c => c.id === this.currentCharacter.id)
+          : null;
+
+        if (current) {
+          if (emptyState) emptyState.style.display = 'none';
+          if (characterView) characterView.style.display = 'block';
+        } else {
+          this.currentCharacter = null;
+          this.hideAllViews();
+          if (emptyState) emptyState.style.display = 'flex';
+          if (characterView) characterView.style.display = 'none';
+          const mainTitle = document.getElementById('mainTitle');
+          if (mainTitle) mainTitle.textContent = 'Select a Character';
+          document.querySelectorAll('.character-item.active').forEach(item => {
+            item.classList.remove('active');
+          });
         }
       },
 
       renderCharacterList(filter = 'all', search = '') {
         const list = document.getElementById('characterList');
+        if (!list) return;
         let chars = [...this.characters];
 
         if (search) {
           const s = search.toLowerCase();
-          chars = chars.filter(c => c.name.toLowerCase().includes(s));
+          chars = chars.filter(c => normalizeText(c.name).toLowerCase().includes(s));
         }
 
         if (filter === 'recent') {
@@ -3045,14 +3608,14 @@
         }
 
         list.innerHTML = chars.map((c, idx) => `
-          <div class="character-item ${this.currentCharacter?.id === c.id ? 'active' : ''}" data-id="${c.id}">
+          <div class="character-item ${this.currentCharacter?.id === c.id ? 'active' : ''}" data-id="${this.escapeHtml(c.id)}">
             <div class="character-item-controls">
-              <button class="order-btn" data-action="up" data-id="${c.id}" title="Move up" ${idx === 0 ? 'disabled' : ''}>↑</button>
-              <button class="order-btn" data-action="down" data-id="${c.id}" title="Move down" ${idx === chars.length - 1 ? 'disabled' : ''}>↓</button>
+              <button class="order-btn" data-action="up" data-id="${this.escapeHtml(c.id)}" title="Move up" ${idx === 0 ? 'disabled' : ''}>↑</button>
+              <button class="order-btn" data-action="down" data-id="${this.escapeHtml(c.id)}" title="Move down" ${idx === chars.length - 1 ? 'disabled' : ''}>↓</button>
             </div>
             <div class="character-item-content">
               <div class="character-item-name">${this.escapeHtml(c.name)}</div>
-              <div class="character-item-meta">${c.relationships.length} relationships</div>
+              <div class="character-item-meta">${(c.relationships || []).length} relationships</div>
             </div>
           </div>
         `).join('');
@@ -3076,36 +3639,49 @@
       },
 
       moveCharacterUp(id) {
-        const idx = this.characters.findIndex(c => c.id === id);
+        const sorted = [...this.characters].sort((a, b) => (a.order || 0) - (b.order || 0));
+        const idx = sorted.findIndex(c => c.id === id);
         if (idx <= 0) return;
-        const temp = this.characters[idx].order;
-        this.characters[idx].order = this.characters[idx - 1].order;
-        this.characters[idx - 1].order = temp;
+        const temp = sorted[idx - 1];
+        sorted[idx - 1] = sorted[idx];
+        sorted[idx] = temp;
+        sorted.forEach((c, i) => { c.order = i; });
+        this.characters = sorted;
         this.saveUserData();
         this.renderCharacterList();
       },
 
       moveCharacterDown(id) {
-        const idx = this.characters.findIndex(c => c.id === id);
-        if (idx < 0 || idx >= this.characters.length - 1) return;
-        const temp = this.characters[idx].order;
-        this.characters[idx].order = this.characters[idx + 1].order;
-        this.characters[idx + 1].order = temp;
+        const sorted = [...this.characters].sort((a, b) => (a.order || 0) - (b.order || 0));
+        const idx = sorted.findIndex(c => c.id === id);
+        if (idx < 0 || idx >= sorted.length - 1) return;
+        const temp = sorted[idx + 1];
+        sorted[idx + 1] = sorted[idx];
+        sorted[idx] = temp;
+        sorted.forEach((c, i) => { c.order = i; });
+        this.characters = sorted;
         this.saveUserData();
         this.renderCharacterList();
       },
 
       renderRelationships() {
         const list = document.getElementById('relationshipsList');
-        const rels = this.currentCharacter?.relationships || [];
-        
+        if (!list) return;
+        const rels = (this.currentCharacter && this.currentCharacter.relationships) || [];
+
         list.innerHTML = rels.map(r => {
           const target = this.characters.find(c => c.id === r.targetId);
           if (!target) return '';
+          const descHtml = r.desc
+            ? `<div class="relationship-desc">${this.escapeHtml(r.desc)}</div>`
+            : '';
           return `
             <div class="relationship-tag">
-              <span>${this.escapeHtml(target.name)} - ${this.escapeHtml(r.type)}</span>
-              <button data-target="${r.targetId}" title="Remove">&times;</button>
+              <div class="relationship-info">
+                <span>${this.escapeHtml(target.name)} - ${this.escapeHtml(r.type)}</span>
+                ${descHtml}
+              </div>
+              <button type="button" data-target="${this.escapeHtml(r.targetId)}" title="Remove">&times;</button>
             </div>
           `;
         }).join('');
@@ -3115,41 +3691,72 @@
         });
       },
 
-      addRelationship(targetId, type) {
-        if (!this.currentCharacter) return;
-        if (targetId === this.currentCharacter.id) {
-          this.showToast('Cannot create relationship with self', 'error');
-          return;
+      addRelationship(targetId, type, desc = '') {
+        const current = this.currentCharacter
+          ? this.characters.find(c => c.id === this.currentCharacter.id)
+          : null;
+        if (!current) {
+          this.showToast('Select a character first', 'error');
+          return false;
         }
-        
-        const exists = this.currentCharacter.relationships.find(r => r.targetId === targetId);
-        if (exists) {
-          this.showToast('Relationship already exists', 'error');
-          return;
+        this.currentCharacter = current;
+
+        targetId = normalizeText(targetId).trim();
+        type = normalizeText(type).trim();
+        desc = normalizeText(desc).trim();
+
+        if (!targetId) {
+          this.showToast('Please select a target character', 'error');
+          return false;
+        }
+        if (targetId === current.id) {
+          this.showToast('Cannot create relationship with self', 'error');
+          return false;
         }
 
-        this.currentCharacter.relationships.push({ targetId, type });
-        this.saveUserData();
-        this.renderRelationships();
-        
         const target = this.characters.find(c => c.id === targetId);
-        if (target && !target.relationships.find(r => r.targetId === this.currentCharacter.id)) {
-          target.relationships.push({ targetId: this.currentCharacter.id, type });
-          this.saveUserData();
+        if (!target) {
+          this.showToast('Target character not found', 'error');
+          return false;
         }
+        if (!type) {
+          this.showToast('Please enter a relationship type', 'error');
+          return false;
+        }
+
+        current.relationships = Array.isArray(current.relationships) ? current.relationships : [];
+        if (current.relationships.some(r => r.targetId === targetId)) {
+          this.showToast('Relationship with this character already exists', 'error');
+          return false;
+        }
+
+        current.relationships.push({ targetId, type, desc });
+        target.relationships = Array.isArray(target.relationships) ? target.relationships : [];
+        if (!target.relationships.some(r => r.targetId === current.id)) {
+          target.relationships.push({ targetId: current.id, type, desc });
+        }
+
+        const saved = this.saveUserData();
+        this.renderRelationships();
+        this.renderCharacterList();
+        return saved;
       },
 
       removeRelationship(targetId) {
         if (!this.currentCharacter) return;
-        this.currentCharacter.relationships = this.currentCharacter.relationships.filter(r => r.targetId !== targetId);
-        
+        const current = this.characters.find(c => c.id === this.currentCharacter.id);
+        if (!current) return;
+
+        current.relationships = (current.relationships || []).filter(r => r.targetId !== targetId);
+
         const target = this.characters.find(c => c.id === targetId);
         if (target) {
-          target.relationships = target.relationships.filter(r => r.targetId !== this.currentCharacter.id);
-          this.saveUserData();
+          target.relationships = (target.relationships || []).filter(r => r.targetId !== current.id);
         }
-        
+
+        this.saveUserData();
         this.renderRelationships();
+        this.renderCharacterList();
       },
 
       renderTimeline() {
@@ -3166,8 +3773,14 @@
       },
 
       addTimelineEvent(title, date, desc) {
-        if (!this.currentCharacter) return;
-        this.currentCharacter.timeline.push({ title, date, desc });
+        if (!this.currentCharacter || !normalizeText(title).trim()) return;
+        this.currentCharacter.timeline = Array.isArray(this.currentCharacter.timeline) ? this.currentCharacter.timeline : [];
+        this.currentCharacter.timeline.push({
+          id: this.generateId(),
+          title: normalizeText(title).trim(),
+          date: normalizeText(date).trim(),
+          desc: normalizeText(desc).trim()
+        });
         this.saveUserData();
         this.renderTimeline();
       },
@@ -3180,7 +3793,7 @@
           <div class="note-item">
             <div class="note-header">
               <span class="note-date">${new Date(n.createdAt).toLocaleDateString()}</span>
-              <button data-id="${n.id}" style="background:none;border:none;color:var(--text-muted);cursor:pointer;">&times;</button>
+              <button type="button" data-id="${this.escapeHtml(n.id)}" style="background:none;border:none;color:var(--text-muted);cursor:pointer;">&times;</button>
             </div>
             <div class="note-content">${this.escapeHtml(n.content)}</div>
           </div>
@@ -3369,7 +3982,7 @@
             <div class="compare-select-grid">
               ${chars.slice(0, 15).map((c, i) => `
                 <label class="compare-checkbox ${selected.find(sc => sc.id === c.id) ? 'selected' : ''}">
-                  <input type="checkbox" value="${c.id}" ${selected.find(sc => sc.id === c.id) ? 'checked' : ''}>
+                  <input type="checkbox" value="${this.escapeHtml(c.id)}" ${selected.find(sc => sc.id === c.id) ? 'checked' : ''}>
                   <span>${this.escapeHtml(c.name)}</span>
                 </label>
               `).join('')}
@@ -3708,27 +4321,21 @@
       },
 
       exportJson() {
-        const data = JSON.stringify(this.characters, null, 2);
-        this.downloadFile(data, 'rolecall-characters.json', 'application/json');
-        this.showToast('Exported as JSON', 'success');
+        const backup = buildProjectBackup({
+          name: this.projectTitle,
+          author: this.projectAuthor,
+          characters: this.characters
+        });
+        const data = JSON.stringify(backup, null, 2);
+        const filename = slugifyFilename(this.projectTitle, 'project') + '-backup.json';
+        this.downloadFile(data, filename, 'application/json');
+        this.showToast('Backup exported as JSON', 'success');
       },
 
       exportCsv() {
-        const headers = ['name', 'backstory', 'psychIndex', 'arcPoints', 'relationships', 'notes'];
-        const rows = this.characters.map(c => [
-          c.name,
-          c.backstory?.replace(/,/g, ';') || '',
-          c.psychIndex,
-          c.arcPoints.join(';'),
-          c.relationships.map(r => {
-            const target = this.characters.find(ch => ch.id === r.targetId);
-            return target ? `${target.name}:${r.type}` : '';
-          }).join(';'),
-          c.notes.map(n => n.content).join(';')
-        ]);
-
-        const csv = [headers.join(','), ...rows.map(r => r.map(c => `"${c}"`).join(','))].join('\n');
-        this.downloadFile(csv, 'rolecall-characters.csv', 'text/csv');
+        const csv = charactersToCsv(this.characters);
+        const filename = slugifyFilename(this.projectTitle, 'project') + '-characters.csv';
+        this.downloadFile(csv, filename, 'text/csv;charset=utf-8');
         this.showToast('Exported as CSV', 'success');
       },
 
@@ -3755,7 +4362,7 @@
           }))
         };
         const data = JSON.stringify(bible, null, 2);
-        const filename = `${(this.projectTitle || 'character-bible').toLowerCase().replace(/\s+/g, '-')}.json`;
+        const filename = `${slugifyFilename(this.projectTitle, 'character-bible')}-character-bible.json`;
         this.downloadFile(data, filename, 'application/json');
         this.showToast('Character Bible exported as JSON', 'success');
       },
@@ -3763,11 +4370,11 @@
       exportBibleCsv() {
         const chars = [...this.characters].sort((a, b) => (a.order || 0) - (b.order || 0));
         
-        let csv = 'Project Title,Author,Generated Date\n';
-        csv += `"${this.projectTitle}","${this.projectAuthor}","${new Date().toLocaleDateString()}"\n\n`;
-        
-        csv += 'Character Name,Backstory,SE Act 1,SE Act 2,SE Act 3,SR Act 1,SR Act 2,SR Act 3,Psych Act 1,Psych Act 2,Psych Act 3,Relationships,Timeline Events,Notes\n';
-        
+        let csv = 'Project Title,Author,Generated Date\r\n';
+        csv += `${csvEscape(this.projectTitle, true)},${csvEscape(this.projectAuthor, true)},${csvEscape(new Date().toLocaleDateString())}\r\n\r\n`;
+
+        csv += 'Character Name,Backstory,SE Act 1,SE Act 2,SE Act 3,SR Act 1,SR Act 2,SR Act 3,Psych Act 1,Psych Act 2,Psych Act 3,Relationships,Timeline Events,Notes\r\n';
+
         chars.forEach(c => {
           const se = c.selfEsteem || [0, 0, 0];
           const sr = c.socialReputation || [0, 0, 0];
@@ -3778,11 +4385,17 @@
           }).join('; ');
           const timeline = (c.timeline || []).map(t => `${t.date}: ${t.title}`).join('; ');
           const notes = (c.notes || []).map(n => n.content).join('; ');
-          
-          csv += `"${c.name}","${(c.backstory || '').replace(/"/g, '""')}","${se[0]}","${se[1]}","${se[2]}","${sr[0]}","${sr[1]}","${sr[2]}","${pi[0]}","${pi[1]}","${pi[2]}","${rels}","${timeline}","${notes}"\n`;
+
+          csv += [
+            csvEscape(c.name, true), csvEscape(c.backstory, true),
+            csvEscape(se[0]), csvEscape(se[1]), csvEscape(se[2]),
+            csvEscape(sr[0]), csvEscape(sr[1]), csvEscape(sr[2]),
+            csvEscape(pi[0]), csvEscape(pi[1]), csvEscape(pi[2]),
+            csvEscape(rels, true), csvEscape(timeline, true), csvEscape(notes, true)
+          ].join(',') + '\r\n';
         });
-        
-        const filename = `${(this.projectTitle || 'character-bible').toLowerCase().replace(/\s+/g, '-')}.csv`;
+
+        const filename = `${slugifyFilename(this.projectTitle, 'character-bible')}-character-bible.csv`;
         this.downloadFile(csv, filename, 'text/csv');
         this.showToast('Character Bible exported as CSV', 'success');
       },
@@ -3798,85 +4411,106 @@
       },
 
       importData(file) {
+        if (!file) return;
+        const resetInput = () => {
+          const input = document.getElementById('importFile');
+          if (input) input.value = '';
+        };
+
         const reader = new FileReader();
         reader.onload = (e) => {
-          const content = e.target.result;
           try {
-            if (file.name.endsWith('.json')) {
-              const data = JSON.parse(content);
-              let charArray = [];
-              
-              if (Array.isArray(data)) {
-                charArray = data;
-              } else if (data.characters && Array.isArray(data.characters)) {
-                charArray = data.characters;
-              }
-              
-              if (charArray.length > 0) {
-                let added = 0;
-                charArray.forEach(char => {
-                  if (!this.characters.find(c => c.name === char.name)) {
-                    this.characters.push({
-                      ...char,
-                      id: char.id || this.generateId(),
-                      createdAt: char.createdAt || Date.now(),
-                      updatedAt: Date.now()
-                    });
-                    added++;
-                  }
-                });
-                this.saveUserData();
-                this.renderCharacterList();
-                this.showToast(`Imported ${added} characters`, 'success');
-              }
-            } else if (file.name.endsWith('.csv')) {
-              const lines = content.split('\n');
-              const headers = lines[0].split(',');
-              
-              for (let i = 1; i < lines.length; i++) {
-                if (!lines[i].trim()) continue;
-                const values = lines[i].split(',').map(v => v.replace(/^"|"$/g, ''));
-                const row = {};
-                headers.forEach((h, idx) => row[h] = values[idx]);
-                
-                const existing = this.characters.find(c => c.name === row.name);
-                if (!existing) {
-                  this.characters.push({
-                    id: this.generateId(),
-                    name: row.name || 'Unnamed',
-                    backstory: row.backstory || '',
-                    psychIndex: parseInt(row.psychIndex) || 50,
-                    arcPoints: row.arcPoints ? row.arcPoints.split(';').map(p => parseInt(p) || 50) : [50],
-                    relationships: [],
-                    timeline: [],
-                    notes: [],
-                    createdAt: Date.now(),
-                    updatedAt: Date.now()
-                  });
+            const content = e.target.result;
+            const rawList = parseImportText(content, file.name || '');
+            const result = buildImportedCharacters(rawList, this.characters);
+
+            if (result.added > 0) {
+              this.characters = [...this.characters, ...result.characters];
+              const saved = this.saveUserData();
+              this.renderCharacterList();
+              if (this.currentCharacter) {
+                const live = this.characters.find(c => c.id === this.currentCharacter.id);
+                if (live) {
+                  this.currentCharacter = live;
+                  this.renderRelationships();
                 }
               }
-              this.saveUserData();
-              this.renderCharacterList();
-              this.showToast('CSV imported successfully', 'success');
+              if (!saved) return;
             }
+
+            const addedLabel = `Imported ${result.added} character${result.added === 1 ? '' : 's'}`;
+            const message = result.skipped > 0
+              ? `${addedLabel} (${result.skipped} existing skipped)`
+              : addedLabel;
+            this.showToast(message, result.added > 0 ? 'success' : 'error');
           } catch (err) {
-            this.showToast('Error importing file', 'error');
+            console.error('Import failed:', err);
+            this.showToast('Import failed: ' + err.message, 'error');
+          } finally {
+            resetInput();
           }
+        };
+        reader.onerror = () => {
+          this.showToast('Import failed: could not read file', 'error');
+          resetInput();
         };
         reader.readAsText(file);
       },
 
+      loadSampleProject() {
+        try {
+          const sampleEl = document.getElementById('hamletSampleData');
+          const raw = JSON.parse(sampleEl ? sampleEl.textContent : '{}');
+          const projectInfo = (raw.project && typeof raw.project === 'object') ? raw.project : {};
+          const rawChars = Array.isArray(projectInfo.characters)
+            ? projectInfo.characters
+            : (Array.isArray(raw) ? raw : []);
+          if (rawChars.length === 0) {
+            throw new Error('Sample data is empty or missing.');
+          }
+
+          const baseName = normalizeText(projectInfo.name).trim() || 'Hamlet (Sample)';
+          const existingNames = new Set(this.getProjectList().map(p => p.name));
+          let projectName = baseName;
+          let suffix = 2;
+          while (existingNames.has(projectName)) {
+            projectName = `${baseName} ${suffix++}`;
+          }
+
+          const projectId = this.createProject(projectName, projectInfo.author || '');
+          this.characters = ensureUniqueCharacterIds(rawChars.map((c, i) => normalizeCharacter(c, i)));
+          this.projectTitle = projectName;
+          this.projectAuthor = normalizeText(projectInfo.author || '');
+          this.currentCharacter = null;
+          const saved = this.saveProjectData();
+          this.loadProjectData();
+          if (saved) {
+            this.showToast('Loaded Hamlet sample as a new project', 'success');
+          }
+          return projectId;
+        } catch (err) {
+          console.error('Sample load failed:', err);
+          this.showToast('Could not load sample: ' + err.message, 'error');
+          return null;
+        }
+      },
+
       showToast(message, type = 'success') {
         const toast = document.getElementById('toast');
+        if (!toast) return;
+        clearTimeout(this._toastTimer);
         toast.textContent = message;
         toast.className = `toast ${type} show`;
-        setTimeout(() => toast.classList.remove('show'), 3000);
+        this._toastTimer = setTimeout(() => toast.classList.remove('show'), 3000);
       },
 
       escapeHtml(text) {
-        const div = document.createElement('div');
-        div.textContent = text;
-        return div.innerHTML;
+        return normalizeText(text)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
       },
 
       showModal(id) {
@@ -3887,21 +4521,45 @@
         document.getElementById(id).classList.remove('active');
       },
 
-      showView(viewId) {
-        ['characterView', 'graphView', 'compareView', 'exportView', 'importView', 'aboutView'].forEach(id => {
+      hideAllViews() {
+        ['characterView', 'graphView', 'compareView', 'exportView', 'importView', 'aboutView', 'emptyState'].forEach(id => {
           const el = document.getElementById(id);
           if (el) el.style.display = 'none';
         });
-        document.getElementById('emptyState').style.display = 'none';
-        
+      },
+
+      showView(viewId) {
+        if (viewId === 'emptyState') {
+          this.currentCharacter = null;
+          this.renderEmptyState();
+          return;
+        }
+
+        this.hideAllViews();
         const view = document.getElementById(viewId);
         if (view) view.style.display = 'block';
-        
+
+        if (viewId !== 'characterView') {
+          const titles = {
+            graphView: 'Relationship Graph',
+            compareView: 'Compare Character Arcs',
+            exportView: 'Export Data',
+            importView: 'Import Data',
+            aboutView: 'About'
+          };
+          const mainTitle = document.getElementById('mainTitle');
+          if (mainTitle && titles[viewId]) mainTitle.textContent = titles[viewId];
+        }
+
         if (viewId === 'graphView') {
-          setTimeout(() => this.renderGraph(), 300);
+          setTimeout(() => {
+            if (document.getElementById('graphView').style.display !== 'none') this.renderGraph();
+          }, 300);
         }
         if (viewId === 'compareView') {
-          setTimeout(() => this.renderCompareArcs(), 100);
+          setTimeout(() => {
+            if (document.getElementById('compareView').style.display !== 'none') this.renderCompareArcs();
+          }, 100);
         }
       },
 
@@ -3919,9 +4577,12 @@
           e.preventDefault();
           const title = document.getElementById('settingsProjectTitle').value;
           const author = document.getElementById('settingsProjectAuthor').value;
-          this.saveProjectSettings(title, author);
-          this.hideModal('settingsModal');
-          this.showToast('Project settings saved', 'success');
+          if (this.saveProjectSettings(title, author)) {
+            this.hideModal('settingsModal');
+            this.showToast('Project settings saved', 'success');
+          } else {
+            this.showToast('Could not save project settings', 'error');
+          }
         });
 
         document.getElementById('bibleBtn').addEventListener('click', () => {
@@ -3979,6 +4640,7 @@
           moreMenu.addEventListener('click', (e) => {
             const item = e.target.closest('.more-menu-item');
             if (item) {
+              e.stopPropagation();
               const action = item.dataset.action;
               moreMenu.classList.remove('open');
               switch (action) {
@@ -4105,12 +4767,17 @@
           
           if (document.getElementById('modalTitle').textContent === 'Add Character') {
             const character = this.createCharacter(data);
+            this.hideModal('characterModal');
+            this.showToast('Character saved', 'success');
             this.selectCharacter(character.id);
-          } else {
-            this.updateCharacter(this.currentCharacter.id, data);
+          } else if (this.currentCharacter) {
+            if (this.updateCharacter(this.currentCharacter.id, data)) {
+              this.hideModal('characterModal');
+              this.showToast('Character saved', 'success');
+            } else {
+              this.showToast('Could not save character', 'error');
+            }
           }
-          this.hideModal('characterModal');
-          this.showToast('Character saved', 'success');
         });
 
         document.getElementById('closeModal').addEventListener('click', () => this.hideModal('characterModal'));
@@ -4138,9 +4805,11 @@
             sr2: document.getElementById('charSR2').value,
             sr3: document.getElementById('charSR3').value
           };
-          this.updateCharacter(this.currentCharacter.id, data);
-          this.renderArcChart();
-          this.showToast('Changes saved', 'success');
+          if (this.updateCharacter(this.currentCharacter.id, data)) {
+            this.showToast('Changes saved', 'success');
+          } else {
+            this.showToast('Could not save changes', 'error');
+          }
         });
 
         ['charSE1', 'charSE2', 'charSE3', 'charSR1', 'charSR2', 'charSR3'].forEach(id => {
@@ -4151,8 +4820,10 @@
           const select = document.getElementById('relationshipTarget');
           select.innerHTML = this.characters
             .filter(c => c.id !== this.currentCharacter?.id)
-            .map(c => `<option value="${c.id}">${this.escapeHtml(c.name)}</option>`)
+            .map(c => `<option value="${this.escapeHtml(c.id)}">${this.escapeHtml(c.name)}</option>`)
             .join('');
+          document.getElementById('relationshipType').value = '';
+          document.getElementById('relationshipDesc').value = '';
           this.showModal('relationshipModal');
         });
 
@@ -4160,10 +4831,11 @@
           e.preventDefault();
           const targetId = document.getElementById('relationshipTarget').value;
           const type = document.getElementById('relationshipType').value;
-          this.addRelationship(targetId, type);
-          this.hideModal('relationshipModal');
-          document.getElementById('relationshipType').value = '';
-          this.showToast('Relationship added', 'success');
+          const desc = document.getElementById('relationshipDesc').value;
+          if (this.addRelationship(targetId, type, desc)) {
+            this.hideModal('relationshipModal');
+            this.showToast('Relationship added', 'success');
+          }
         });
 
         document.getElementById('closeRelationshipModal').addEventListener('click', () => this.hideModal('relationshipModal'));
@@ -4218,6 +4890,26 @@
         });
 
         document.getElementById('cancelDelete').addEventListener('click', () => this.hideModal('deleteModal'));
+        document.getElementById('closeDeleteModal').addEventListener('click', () => this.hideModal('deleteModal'));
+
+        document.getElementById('deleteCharacterBtn').addEventListener('click', () => {
+          if (!this.currentCharacter) return;
+          const msg = document.getElementById('deleteModalMessage');
+          if (msg) msg.textContent = `Are you sure you want to delete "${this.currentCharacter.name}"? This action cannot be undone.`;
+          this.showModal('deleteModal');
+        });
+
+        document.getElementById('confirmDelete').addEventListener('click', () => {
+          const id = this.currentCharacter ? this.currentCharacter.id : null;
+          this.hideModal('deleteModal');
+          if (id && this.deleteCharacter(id)) {
+            this.showToast('Character deleted', 'success');
+          }
+        });
+
+        document.getElementById('loadSampleBtn').addEventListener('click', () => {
+          this.loadSampleProject();
+        });
 
         window.addEventListener('resize', () => {
           if (document.getElementById('graphView').style.display === 'block') {

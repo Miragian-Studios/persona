@@ -1,211 +1,587 @@
-[
-  {
-    "id": "hamlet-001",
-    "name": "Hamlet",
-    "backstory": "Prince of Denmark, son of King Hamlet and Queen Gertrude. After his father's murder, he descends into melancholy and madness, torn between his duty to avenge his father and his philosophical nature.",
-    "se1": 4,
-    "se2": 2,
-    "se3": 1,
-    "sr1": 4,
-    "sr2": 2,
-    "sr3": 2,
-    "arcPoints": [0, 0, -1],
-    "relationships": [
-      { "targetId": "hamlet-002", "type": "uncle-nephew" },
-      { "targetId": "hamlet-003", "type": "son-mother" },
-      { "targetId": "hamlet-004", "type": "lover" },
-      { "targetId": "hamlet-006", "type": "friend" }
-    ],
-    "timeline": [
-      { "id": "t1", "event": "Father murdered by Claudius", "date": "Act 1" },
-      { "id": "t2", "event": "Ghost reveals truth", "date": "Act 1" },
-      { "id": "t3", "event": "Decides to feign madness", "date": "Act 1" },
-      { "id": "t4", "event": "Kills Polonius thinking it's Claudius", "date": "Act 3" },
-      { "id": "t5", "event": "Accepts duel, poisoned by Laertes", "date": "Act 5" }
-    ],
-    "notes": [
-      "To be, or not to be: that is the question",
-      "Feigns madness to investigate the truth",
-      "Long delay in avenging his father"
-    ],
-    "createdAt": 1700000000000,
-    "updatedAt": 1700000000000
-  },
-  {
-    "id": "hamlet-002",
-    "name": "Claudius",
-    "backstory": "King of Denmark, brother of King Hamlet. He murdered his brother to seize the throne and marry Gertrude. A cunning politician who maintains his power through manipulation.",
-    "se1": 3,
-    "se2": 3,
-    "se3": 2,
-    "sr1": 5,
-    "sr2": 4,
-    "sr3": 2,
-    "arcPoints": [-2, -1, 0],
-    "relationships": [
-      { "targetId": "hamlet-001", "type": "uncle-nephew" },
-      { "targetId": "hamlet-003", "type": "husband-wife" },
-      { "targetId": "hamlet-005", "type": "employer" }
-    ],
-    "timeline": [
-      { "id": "t1", "event": "Murders King Hamlet", "date": "Before play begins" },
-      { "id": "t2", "event": "Marries Gertrude, takes throne", "date": "Shortly after" },
-      { "id": "t3", "event": "Sends Hamlet to England to be killed", "date": "Act 3" },
-      { "id": "t4", "event": "Poisoned by his own plan", "date": "Act 5" }
-    ],
-    "notes": [
-      "A serpent that hath stung him",
-      "Uses Rosencrantz and Guildenstern",
-      "Prays for forgiveness but cannot repent"
-    ],
-    "createdAt": 1700000000000,
-    "updatedAt": 1700000000000
-  },
-  {
-    "id": "hamlet-003",
-    "name": "Gertrude",
-    "backstory": "Queen of Denmark, mother of Hamlet. She quickly marries Claudius after her husband's death. Her love for her son and her marriage create conflict throughout the play.",
-    "se1": 3,
-    "se2": 2,
-    "se3": 1,
-    "sr1": 4,
-    "sr2": 4,
-    "sr3": 3,
-    "arcPoints": [-1, -2, -2],
-    "relationships": [
-      { "targetId": "hamlet-001", "type": "mother-son" },
-      { "targetId": "hamlet-002", "type": "wife-husband" }
-    ],
-    "timeline": [
-      { "id": "t1", "event": "King Hamlet dies", "date": "Before play begins" },
-      { "id": "t2", "event": "Marries Claudius", "date": "Shortly after" },
-      { "id": "t3", "event": "Drinks poisoned wine, dies", "date": "Act 5" }
-    ],
-    "notes": [
-      "Seems, madam! Nay, it is; I know not 'seems'",
-      "Cannot see Hamlet's grief",
-      "Dies from poisoned wine meant for Hamlet"
-    ],
-    "createdAt": 1700000000000,
-    "updatedAt": 1700000000000
-  },
-  {
-    "id": "hamlet-004",
-    "name": "Ophelia",
-    "backstory": "Daughter of Polonius, sister of Laertes, and Hamlet's love interest. She is obedient to her father and brother, torn between her love for Hamlet and her duty to her family.",
-    "se1": 2,
-    "se2": 1,
-    "se3": 0,
-    "sr1": 3,
-    "sr2": 2,
-    "sr3": 1,
-    "arcPoints": [-1, -1, -1],
-    "relationships": [
-      { "targetId": "hamlet-001", "type": "lover" },
-      { "targetId": "hamlet-005", "type": "daughter-father" },
-      { "targetId": "hamlet-007", "type": "sister-brother" }
-    ],
-    "timeline": [
-      { "id": "t1", "event": "Relationship with Hamlet", "date": "Before play" },
-      { "id": "t2", "event": "Father forbids her see Hamlet", "date": "Act 1" },
-      { "id": "t3", "event": "Hamlet rejects her cruelly", "date": "Act 3" },
-      { "id": "t4", "event": "Goes mad, drowns", "date": "Act 4" }
-    ],
-    "notes": [
-      "I loved you once",
-      "Laertes warns her about Hamlet",
-      "Distribution of flowers symbolizes madness"
-    ],
-    "createdAt": 1700000000000,
-    "updatedAt": 1700000000000
-  },
-  {
-    "id": "hamlet-005",
-    "name": "Polonius",
-    "backstory": "Chief counselor to King Claudius, father of Ophelia and Laertes. A verbose, self-important politician who spies on others and is ultimately killed by Hamlet.",
-    "se1": 4,
-    "se2": 3,
-    "se3": 2,
-    "sr1": 4,
-    "sr2": 3,
-    "sr3": 3,
-    "arcPoints": [0, 0, -1],
-    "relationships": [
-      { "targetId": "hamlet-004", "type": "father-daughter" },
-      { "targetId": "hamlet-007", "type": "father-son" },
-      { "targetId": "hamlet-002", "type": "advisor" },
-      { "targetId": "hamlet-001", "type": "advisor-subject" }
-    ],
-    "timeline": [
-      { "id": "t1", "event": "Advises Laertes", "date": "Act 1" },
-      { "id": "t2", "event": "Spies on Hamlet and Ophelia", "date": "Act 2" },
-      { "id": "t3", "event": "Hides in Gertrude's chamber", "date": "Act 3" },
-      { "id": "t4", "event": "Hamlet kills him", "date": "Act 3" }
-    ],
-    "notes": [
-      "To thine own self be true",
-      "Overbearing father",
-      "Thinks Hamlet is mad for love of Ophelia"
-    ],
-    "createdAt": 1700000000000,
-    "updatedAt": 1700000000000
-  },
-  {
-    "id": "hamlet-006",
-    "name": "Horatio",
-    "backstory": "Hamlet's closest friend and confidant. Educated at Wittenberg, he is the only person Hamlet trusts completely. He witnesses the ghost and helps Hamlet throughout.",
-    "se1": 4,
-    "se2": 4,
-    "se3": 4,
-    "sr1": 2,
-    "sr2": 2,
-    "sr3": 3,
-    "arcPoints": [2, 2, 1],
-    "relationships": [
-      { "targetId": "hamlet-001", "type": "friend" }
-    ],
-    "timeline": [
-      { "id": "t1", "event": "Sees the ghost with Hamlet", "date": "Act 1" },
-      { "id": "t2", "event": "Helps Hamlet with the play", "date": "Act 2" },
-      { "id": "t3", "event": "Watches Ophelia's funeral", "date": "Act 5" },
-      { "id": "t4", "event": "Survives, promises to tell story", "date": "Act 5" }
-    ],
-    "notes": [
-      "Horatio is a scholar, like Hamlet",
-      "The only one who knows Hamlet's plan",
-      "Represents loyalty and reason"
-    ],
-    "createdAt": 1700000000000,
-    "updatedAt": 1700000000000
-  },
-  {
-    "id": "hamlet-007",
-    "name": "Laertes",
-    "backstory": "Son of Polonius, brother of Ophelia. He returns from France to avenge his father's death. His need for revenge parallels Hamlet's but is more immediate.",
-    "se1": 3,
-    "se2": 2,
-    "se3": 1,
-    "sr1": 3,
-    "sr2": 4,
-    "sr3": 2,
-    "arcPoints": [0, -2, -1],
-    "relationships": [
-      { "targetId": "hamlet-005", "type": "son-father" },
-      { "targetId": "hamlet-004", "type": "brother-sister" },
-      { "targetId": "hamlet-001", "type": "rival" }
-    ],
-    "timeline": [
-      { "id": "t1", "event": "Leaves for France", "date": "Act 1" },
-      { "id": "t2", "event": "Returns for father's funeral", "date": "Act 4" },
-      { "id": "t3", "event": "Conspires with Claudius against Hamlet", "date": "Act 4" },
-      { "id": "t4", "event": "Killed by poisoned sword", "date": "Act 5" }
-    ],
-    "notes": [
-      "A king, though never so wise, may be verified in this",
-      "His revenge is swift and direct",
-      "Killed by his own poisoned blade"
-    ],
-    "createdAt": 1700000000000,
-    "updatedAt": 1700000000000
+{
+  "schemaVersion": 1,
+  "app": "persona",
+  "exportedAt": "2024-11-14T22:13:20.000Z",
+  "project": {
+    "name": "Hamlet (Sample)",
+    "author": "William Shakespeare",
+    "characters": [
+      {
+        "id": "hamlet-001",
+        "name": "Hamlet",
+        "backstory": "Prince of Denmark, son of King Hamlet and Queen Gertrude. After his father's murder, he descends into melancholy and madness, torn between his duty to avenge his father and his philosophical nature.",
+        "selfEsteem": [
+          4,
+          2,
+          1
+        ],
+        "socialReputation": [
+          4,
+          2,
+          2
+        ],
+        "arcPoints": [
+          0,
+          0,
+          -1
+        ],
+        "relationships": [
+          {
+            "targetId": "hamlet-002",
+            "type": "nephew-uncle",
+            "desc": ""
+          },
+          {
+            "targetId": "hamlet-003",
+            "type": "son-mother",
+            "desc": ""
+          },
+          {
+            "targetId": "hamlet-004",
+            "type": "lover",
+            "desc": ""
+          },
+          {
+            "targetId": "hamlet-006",
+            "type": "friend",
+            "desc": ""
+          }
+        ],
+        "timeline": [
+          {
+            "id": "hamlet-001-t1",
+            "title": "Father murdered by Claudius",
+            "date": "Act 1",
+            "desc": ""
+          },
+          {
+            "id": "hamlet-001-t2",
+            "title": "Ghost reveals truth",
+            "date": "Act 1",
+            "desc": ""
+          },
+          {
+            "id": "hamlet-001-t3",
+            "title": "Decides to feign madness",
+            "date": "Act 1",
+            "desc": ""
+          },
+          {
+            "id": "hamlet-001-t4",
+            "title": "Kills Polonius thinking it's Claudius",
+            "date": "Act 3",
+            "desc": ""
+          },
+          {
+            "id": "hamlet-001-t5",
+            "title": "Accepts duel, poisoned by Laertes",
+            "date": "Act 5",
+            "desc": ""
+          }
+        ],
+        "notes": [
+          {
+            "id": "hamlet-001-note-1",
+            "content": "To be, or not to be: that is the question",
+            "createdAt": 1700000000000
+          },
+          {
+            "id": "hamlet-001-note-2",
+            "content": "Feigns madness to investigate the truth",
+            "createdAt": 1700000000000
+          },
+          {
+            "id": "hamlet-001-note-3",
+            "content": "Long delay in avenging his father",
+            "createdAt": 1700000000000
+          }
+        ],
+        "order": 0,
+        "createdAt": 1700000000000,
+        "updatedAt": 1700000000000
+      },
+      {
+        "id": "hamlet-002",
+        "name": "Claudius",
+        "backstory": "King of Denmark, brother of King Hamlet. He murdered his brother to seize the throne and marry Gertrude. A cunning politician who maintains his power through manipulation.",
+        "selfEsteem": [
+          3,
+          3,
+          2
+        ],
+        "socialReputation": [
+          5,
+          4,
+          2
+        ],
+        "arcPoints": [
+          -2,
+          -1,
+          0
+        ],
+        "relationships": [
+          {
+            "targetId": "hamlet-001",
+            "type": "uncle-nephew",
+            "desc": ""
+          },
+          {
+            "targetId": "hamlet-003",
+            "type": "husband-wife",
+            "desc": ""
+          },
+          {
+            "targetId": "hamlet-005",
+            "type": "employer",
+            "desc": ""
+          }
+        ],
+        "timeline": [
+          {
+            "id": "hamlet-002-t1",
+            "title": "Murders King Hamlet",
+            "date": "Before play begins",
+            "desc": ""
+          },
+          {
+            "id": "hamlet-002-t2",
+            "title": "Marries Gertrude, takes throne",
+            "date": "Shortly after",
+            "desc": ""
+          },
+          {
+            "id": "hamlet-002-t3",
+            "title": "Sends Hamlet to England to be killed",
+            "date": "Act 3",
+            "desc": ""
+          },
+          {
+            "id": "hamlet-002-t4",
+            "title": "Poisoned by his own plan",
+            "date": "Act 5",
+            "desc": ""
+          }
+        ],
+        "notes": [
+          {
+            "id": "hamlet-002-note-1",
+            "content": "A serpent that hath stung him",
+            "createdAt": 1700000000000
+          },
+          {
+            "id": "hamlet-002-note-2",
+            "content": "Uses Rosencrantz and Guildenstern",
+            "createdAt": 1700000000000
+          },
+          {
+            "id": "hamlet-002-note-3",
+            "content": "Prays for forgiveness but cannot repent",
+            "createdAt": 1700000000000
+          }
+        ],
+        "order": 1,
+        "createdAt": 1700000000000,
+        "updatedAt": 1700000000000
+      },
+      {
+        "id": "hamlet-003",
+        "name": "Gertrude",
+        "backstory": "Queen of Denmark, mother of Hamlet. She quickly marries Claudius after her husband's death. Her love for her son and her marriage create conflict throughout the play.",
+        "selfEsteem": [
+          3,
+          2,
+          1
+        ],
+        "socialReputation": [
+          4,
+          4,
+          3
+        ],
+        "arcPoints": [
+          -1,
+          -2,
+          -2
+        ],
+        "relationships": [
+          {
+            "targetId": "hamlet-001",
+            "type": "mother-son",
+            "desc": ""
+          },
+          {
+            "targetId": "hamlet-002",
+            "type": "wife-husband",
+            "desc": ""
+          }
+        ],
+        "timeline": [
+          {
+            "id": "hamlet-003-t1",
+            "title": "King Hamlet dies",
+            "date": "Before play begins",
+            "desc": ""
+          },
+          {
+            "id": "hamlet-003-t2",
+            "title": "Marries Claudius",
+            "date": "Shortly after",
+            "desc": ""
+          },
+          {
+            "id": "hamlet-003-t3",
+            "title": "Drinks poisoned wine, dies",
+            "date": "Act 5",
+            "desc": ""
+          }
+        ],
+        "notes": [
+          {
+            "id": "hamlet-003-note-1",
+            "content": "Seems, madam! Nay, it is; I know not 'seems'",
+            "createdAt": 1700000000000
+          },
+          {
+            "id": "hamlet-003-note-2",
+            "content": "Cannot see Hamlet's grief",
+            "createdAt": 1700000000000
+          },
+          {
+            "id": "hamlet-003-note-3",
+            "content": "Dies from poisoned wine meant for Hamlet",
+            "createdAt": 1700000000000
+          }
+        ],
+        "order": 2,
+        "createdAt": 1700000000000,
+        "updatedAt": 1700000000000
+      },
+      {
+        "id": "hamlet-004",
+        "name": "Ophelia",
+        "backstory": "Daughter of Polonius, sister of Laertes, and Hamlet's love interest. She is obedient to her father and brother, torn between her love for Hamlet and her duty to her family.",
+        "selfEsteem": [
+          2,
+          1,
+          0
+        ],
+        "socialReputation": [
+          3,
+          2,
+          1
+        ],
+        "arcPoints": [
+          -1,
+          -1,
+          -1
+        ],
+        "relationships": [
+          {
+            "targetId": "hamlet-001",
+            "type": "lover",
+            "desc": ""
+          },
+          {
+            "targetId": "hamlet-005",
+            "type": "daughter-father",
+            "desc": ""
+          },
+          {
+            "targetId": "hamlet-007",
+            "type": "sister-brother",
+            "desc": ""
+          }
+        ],
+        "timeline": [
+          {
+            "id": "hamlet-004-t1",
+            "title": "Relationship with Hamlet",
+            "date": "Before play",
+            "desc": ""
+          },
+          {
+            "id": "hamlet-004-t2",
+            "title": "Father forbids her see Hamlet",
+            "date": "Act 1",
+            "desc": ""
+          },
+          {
+            "id": "hamlet-004-t3",
+            "title": "Hamlet rejects her cruelly",
+            "date": "Act 3",
+            "desc": ""
+          },
+          {
+            "id": "hamlet-004-t4",
+            "title": "Goes mad, drowns",
+            "date": "Act 4",
+            "desc": ""
+          }
+        ],
+        "notes": [
+          {
+            "id": "hamlet-004-note-1",
+            "content": "I loved you once",
+            "createdAt": 1700000000000
+          },
+          {
+            "id": "hamlet-004-note-2",
+            "content": "Laertes warns her about Hamlet",
+            "createdAt": 1700000000000
+          },
+          {
+            "id": "hamlet-004-note-3",
+            "content": "Distribution of flowers symbolizes madness",
+            "createdAt": 1700000000000
+          }
+        ],
+        "order": 3,
+        "createdAt": 1700000000000,
+        "updatedAt": 1700000000000
+      },
+      {
+        "id": "hamlet-005",
+        "name": "Polonius",
+        "backstory": "Chief counselor to King Claudius, father of Ophelia and Laertes. A verbose, self-important politician who spies on others and is ultimately killed by Hamlet.",
+        "selfEsteem": [
+          4,
+          3,
+          2
+        ],
+        "socialReputation": [
+          4,
+          3,
+          3
+        ],
+        "arcPoints": [
+          0,
+          0,
+          -1
+        ],
+        "relationships": [
+          {
+            "targetId": "hamlet-004",
+            "type": "father-daughter",
+            "desc": ""
+          },
+          {
+            "targetId": "hamlet-007",
+            "type": "father-son",
+            "desc": ""
+          },
+          {
+            "targetId": "hamlet-002",
+            "type": "advisor",
+            "desc": ""
+          },
+          {
+            "targetId": "hamlet-001",
+            "type": "advisor-subject",
+            "desc": ""
+          }
+        ],
+        "timeline": [
+          {
+            "id": "hamlet-005-t1",
+            "title": "Advises Laertes",
+            "date": "Act 1",
+            "desc": ""
+          },
+          {
+            "id": "hamlet-005-t2",
+            "title": "Spies on Hamlet and Ophelia",
+            "date": "Act 2",
+            "desc": ""
+          },
+          {
+            "id": "hamlet-005-t3",
+            "title": "Hides in Gertrude's chamber",
+            "date": "Act 3",
+            "desc": ""
+          },
+          {
+            "id": "hamlet-005-t4",
+            "title": "Hamlet kills him",
+            "date": "Act 3",
+            "desc": ""
+          }
+        ],
+        "notes": [
+          {
+            "id": "hamlet-005-note-1",
+            "content": "To thine own self be true",
+            "createdAt": 1700000000000
+          },
+          {
+            "id": "hamlet-005-note-2",
+            "content": "Overbearing father",
+            "createdAt": 1700000000000
+          },
+          {
+            "id": "hamlet-005-note-3",
+            "content": "Thinks Hamlet is mad for love of Ophelia",
+            "createdAt": 1700000000000
+          }
+        ],
+        "order": 4,
+        "createdAt": 1700000000000,
+        "updatedAt": 1700000000000
+      },
+      {
+        "id": "hamlet-006",
+        "name": "Horatio",
+        "backstory": "Hamlet's closest friend and confidant. Educated at Wittenberg, he is the only person Hamlet trusts completely. He witnesses the ghost and helps Hamlet throughout.",
+        "selfEsteem": [
+          4,
+          4,
+          4
+        ],
+        "socialReputation": [
+          2,
+          2,
+          3
+        ],
+        "arcPoints": [
+          2,
+          2,
+          1
+        ],
+        "relationships": [
+          {
+            "targetId": "hamlet-001",
+            "type": "friend",
+            "desc": ""
+          }
+        ],
+        "timeline": [
+          {
+            "id": "hamlet-006-t1",
+            "title": "Sees the ghost with Hamlet",
+            "date": "Act 1",
+            "desc": ""
+          },
+          {
+            "id": "hamlet-006-t2",
+            "title": "Helps Hamlet with the play",
+            "date": "Act 2",
+            "desc": ""
+          },
+          {
+            "id": "hamlet-006-t3",
+            "title": "Watches Ophelia's funeral",
+            "date": "Act 5",
+            "desc": ""
+          },
+          {
+            "id": "hamlet-006-t4",
+            "title": "Survives, promises to tell story",
+            "date": "Act 5",
+            "desc": ""
+          }
+        ],
+        "notes": [
+          {
+            "id": "hamlet-006-note-1",
+            "content": "Horatio is a scholar, like Hamlet",
+            "createdAt": 1700000000000
+          },
+          {
+            "id": "hamlet-006-note-2",
+            "content": "The only one who knows Hamlet's plan",
+            "createdAt": 1700000000000
+          },
+          {
+            "id": "hamlet-006-note-3",
+            "content": "Represents loyalty and reason",
+            "createdAt": 1700000000000
+          }
+        ],
+        "order": 5,
+        "createdAt": 1700000000000,
+        "updatedAt": 1700000000000
+      },
+      {
+        "id": "hamlet-007",
+        "name": "Laertes",
+        "backstory": "Son of Polonius, brother of Ophelia. He returns from France to avenge his father's death. His need for revenge parallels Hamlet's but is more immediate.",
+        "selfEsteem": [
+          3,
+          2,
+          1
+        ],
+        "socialReputation": [
+          3,
+          4,
+          2
+        ],
+        "arcPoints": [
+          0,
+          -2,
+          -1
+        ],
+        "relationships": [
+          {
+            "targetId": "hamlet-005",
+            "type": "son-father",
+            "desc": ""
+          },
+          {
+            "targetId": "hamlet-004",
+            "type": "brother-sister",
+            "desc": ""
+          },
+          {
+            "targetId": "hamlet-001",
+            "type": "rival",
+            "desc": ""
+          }
+        ],
+        "timeline": [
+          {
+            "id": "hamlet-007-t1",
+            "title": "Leaves for France",
+            "date": "Act 1",
+            "desc": ""
+          },
+          {
+            "id": "hamlet-007-t2",
+            "title": "Returns for father's funeral",
+            "date": "Act 4",
+            "desc": ""
+          },
+          {
+            "id": "hamlet-007-t3",
+            "title": "Conspires with Claudius against Hamlet",
+            "date": "Act 4",
+            "desc": ""
+          },
+          {
+            "id": "hamlet-007-t4",
+            "title": "Killed by poisoned sword",
+            "date": "Act 5",
+            "desc": ""
+          }
+        ],
+        "notes": [
+          {
+            "id": "hamlet-007-note-1",
+            "content": "A king, though never so wise, may be verified in this",
+            "createdAt": 1700000000000
+          },
+          {
+            "id": "hamlet-007-note-2",
+            "content": "His revenge is swift and direct",
+            "createdAt": 1700000000000
+          },
+          {
+            "id": "hamlet-007-note-3",
+            "content": "Killed by his own poisoned blade",
+            "createdAt": 1700000000000
+          }
+        ],
+        "order": 6,
+        "createdAt": 1700000000000,
+        "updatedAt": 1700000000000
+      }
+    ]
   }
-]
+}
