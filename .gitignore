@@ -5,3 +5,35 @@
 
 # Generated files
 *.pdf
+
+# Node / test tooling (dev-only; the web app itself has no dependencies)
+node_modules/
+test-results/
+playwright-report/
+playwright/.cache/
+blob-report/
+
+# Emacs package runtime databases
+persona.db
+persona.db-journal
+*.sqlite
+*.sqlite3
+
+# Org-mode / LaTeX intermediates and editor backups
+*-character-bible.org
+*.tex
+*.aux
+*.log
+*.toc
+*.out
+*.synctex.gz
+*.fdb_latexmk
+*.fls
+*~
+.#*
+
+# User backup and export downloads (canonical repo fixtures like demo-hamlet.json stay tracked)
+*-backup.json
+*-characters.csv
+*-character-bible.json
+*-character-bible.csv

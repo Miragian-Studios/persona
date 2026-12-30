@@ -10,6 +10,13 @@
 
 ;;; Commentary:
 
+;; EXPERIMENTAL: This Emacs package is an early prototype and is not ready for
+;; production use.  Known issues include SQL built by string interpolation,
+;; project metadata not written to the `project' table, unimplemented character
+;; selection for edit/delete, and a `q' binding to an undefined `persona-quit'.
+;; It is not compatible with the web app's localStorage / JSON backup format.
+;; See README.md for details and current status.
+
 ;; Persona is an Emacs package for writers and actors to build fictional
 ;; characters with psychological depth.  It provides:
 ;;
